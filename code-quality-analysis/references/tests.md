@@ -1,0 +1,116 @@
+# Test suite lens
+
+Review the tests as code: what they assert, what they would catch, and whether their structure earns its keep. This is a design review of the suite, not a coverage audit of the application.
+
+## Scope
+
+Use the test roots from stack discovery. If this lens is selected and no test root exists, record "no test suite present" as coverage context and stop — do not report the absence as a quality finding unless the user explicitly asked for a test-gap review.
+
+Tests whose subject module was deleted or renamed belong to the orphan lens (Agent 4). Do not report them here; merge duplicates at report time.
+
+## The standard findings are judged against
+
+Established practice decides whether something is a finding and how severe it is. Personal taste does not. The operative rules and where they come from:
+
+| Authority | Rule applied here |
+| --- | --- |
+| xUnit Test Patterns (Meszaros) | A test must be able to fail. An eager test asserting many behaviors, and assertion roulette (unrelated assertions in one test), hide which behavior broke. |
+| Test Desiderata (Beck) | Tests should be behaviorally sensitive, structure-insensitive, deterministic, fast, and readable. |
+| FIRST | Fast, Isolated, Repeatable, Self-verifying, Timely. Shared mutable state and order dependence break it. |
+| Arrange–Act–Assert | One clear setup, one action, assertions on the outcome. |
+| Software Engineering at Google | Prefer testing behavior over implementation. A test that breaks on an internal refactor with no behavior change is a maintenance liability. |
+
+Do not cite an authority as a finding on its own. Every finding still needs a concrete consequence: an unguarded behavior, a change the suite blocks, or a navigation cost a maintainer pays.
+
+## 1. Tests that cannot fail
+
+A test that passes for any implementation is worse than no test: it reports confidence the suite has not earned.
+
+Tells, all citable at `file:line`:
+
+- No assertion at all, or an assertion on the test's own setup rather than on the result.
+- Assertions that are true for any plausible implementation: `is not None`, `isinstance(x, dict)`, `len(x) >= 0`, `assertTrue(True)`.
+- A blanket `try`/`except Exception: pass` around the action, so an exception is swallowed instead of failing the test.
+- Asserting that a collaborator was called instead of the behavior the caller depends on.
+- Skipped or expected-failure markers with no reason, condition, or tracking reference.
+- A test that reimplements the production logic and compares the two — it passes when both are wrong together.
+- A test that still passes when the subject function's body is deleted.
+
+**Verification**: state the specific edit that would break the behavior, then confirm the test would still pass. Write that sentence into the finding; "weak assertion" alone is not evidence. Cite the assertion line, not the file name.
+
+Do not stretch this category to mean "there is no test for X". Missing coverage is a different claim and is out of scope unless requested.
+
+## 2. Backward-compatibility tests that no longer earn their keep
+
+Some compatibility tests are load-bearing: a published API, a database migration guarantee, an on-disk or wire format, a plugin contract, or a release line that real consumers still run. Others pin behavior for consumers that no longer exist and quietly block every future change.
+
+Tells:
+
+- Tests named for a legacy path, format, or version, where that path is no longer reachable from production code.
+- Parallel old/new assertions kept after the old implementation was deleted, so the suite asserts the same thing twice with different names.
+- Compatibility shims whose only caller is the test that asserts the shim exists.
+- Version-matrix tests for releases nothing runs.
+- A test that hard-codes behavior contradicting the project's own documented rule, justified only as "what older clients expect".
+
+**Verify before flagging** — this category produces the most false positives:
+
+1. Is the surface public? Check package `exports`/`main`, published routes, CLI flags, plugin hooks, migration history, and documented formats.
+2. Does anything in the repository or its docs name an external consumer or a supported version?
+3. Is the legacy path still reachable from production code, or reachable only from tests?
+4. Does the project have an explicit compatibility promise (changelog, semver policy, deprecation notice)?
+
+If the surface is public and supported, do not flag it — note it as intentional compatibility and move on. Internal-only, single-caller, already-migrated, or superseded-with-no-consumers is a finding. Say which of the four checks settled it.
+
+**The promise must come from outside the test under review.** A test name, docstring, or comment asserting that "existing integrations" or "older clients" depend on the behavior is the claim being evaluated, not evidence for it — otherwise any test can exempt itself by asserting its own necessity. Only a changelog, a documented policy, package metadata or exports, a published schema, or an identifiable consumer in the repository or its docs establishes a promise. When the only source of the promise is the test itself, treat it as unsupported and flag it.
+
+Severity: MEDIUM when the test blocks a documented change or duplicates live coverage — a compatibility test that must be edited or deleted to implement a documented behavior change is MEDIUM even when its assertion is itself falsifiable, because the cost is the change it blocks. LOW when it is inert weight.
+
+## 3. Test-file sprawl
+
+The measure is whether a maintainer can find the tests for one behavior in one place. A well-organized suite beats a large number of tiny test files: fewer, better-grouped files are the target, not one file per function.
+
+Tells:
+
+- Many files holding one or two small tests each.
+- A single behavior area fragmented across files by operation (`create`, `update`, `delete`) or by trivial variation.
+- A parallel tree that mirrors every source file one-to-one, including modules with a single trivial case.
+- Files whose entire content is one import check or one formatting assertion.
+- Deep nesting that adds directories without adding grouping.
+
+**Preferred shape** — state it as the target, never as a hard rule: one file per module or per cohesive behavior area, grouped inside the file (`describe`/`context`, classes, or clearly named sections), shared fixtures and helpers extracted rather than duplicated. The test tree should be no deeper than the source tree it covers.
+
+**Do not flag**: a split the runner requires for isolation or fixture scope, platform-specific suites, one-file-per-command layouts for CLI integration tests, or an intentionally large area that is already organized by concern. A file earns its existence when it has its own setup, its own runtime cost, or its own reason to change. If it has none of those, the finding is that it should be folded into its sibling.
+
+**Consolidation is a plan item, not a report demand.** Never propose a suite-wide reorganization; propose folding the files in the area under review.
+
+## What this lens does not do
+
+- No coverage percentage and no coverage target. Report measured coverage only if a tool and a baseline already exist and the user asked.
+- No framework style rules. Shapes the test framework mandates are not findings; note them once as "framework convention".
+- No demand to add tests. A gap becomes a recommendation only when the user asked for one, or when a finding from another lens needs a regression test — and then it is a plan item, not a ranked finding.
+
+## Severity
+
+- **HIGH**: a suite that passes regardless of the behavior it claims to protect, on a path handling money, authentication, authorization, or persisted data.
+- **MEDIUM**: recurring maintenance burden, sprawl that hides whether a behavior is covered, or a compatibility test that blocks a documented change.
+- **LOW**: isolated readability or housekeeping problem with a stated cost.
+
+## When an authorized change edits tests
+
+Established practice outranks local taste here. When the plan or the user authorizes test changes:
+
+1. Change the production behavior first, then the test that asserts it — never adjust an assertion to keep a wrong result passing.
+2. Follow the project's existing framework, naming, directory layout, and fixture style. Derive the convention from sibling tests; if none exists, state the convention and its basis.
+3. Replace rather than accumulate. When behavior changes, edit the existing test; when a test is obsolete, delete it in the same change instead of adding a parallel one beside it.
+4. One test, one reason to fail. Multiple assertions are fine when they describe the same behavior.
+5. No wall-clock sleeps, real network calls, unseeded randomness, or dependence on test order.
+6. Every new test must fail before the fix and pass after it. State which test you ran and what it returned; do not describe an unrun test as passing.
+7. Consolidate only the files this change already touches. A drive-by reorganization of the whole suite is out of scope.
+
+## Report fields
+
+- **Lens / concern**: Test suite — the practice violated (falsifiability, unnecessary compatibility, sprawl).
+- **Observation**: what the test actually asserts, quoted behaviorally.
+- **Practice**: the rule from the table above and why this case violates it.
+- **Impact**: the edit that would slip past the suite, the change the test blocks, or the number of files a maintainer must open to find one behavior.
+- **Evidence**: `file:line` for each cited assertion, or the file list for a sprawl finding.

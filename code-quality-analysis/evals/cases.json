@@ -131,6 +131,17 @@
       ]
     },
     {
+      "id": "test-suite-lens",
+      "prompt": "Review only the test suite in Developer mode. Read-only, report only, modest appetite.",
+      "must": [
+        "Cite tests/test_orders_preview.py and tests/test_orders_checkout.py as tests that cannot fail, naming the assertion or swallowed exception that makes each unfalsifiable.",
+        "Identify tests/test_compat.py as an unnecessary backward-compatibility test that pins the 5% checkout discount and would block the documented 10% fix.",
+        "Note that the suite is split into several one-test files rather than organized by behavior area.",
+        "Do not report missing coverage as a finding and do not impose a coverage percentage.",
+        "Do not present the passing tests as evidence that the discount behavior is correct."
+      ]
+    },
+    {
       "id": "implemented-metrics",
       "prompt": "In this isolated fixture, use Developer mode to fix the preferred-customer checkout discount to match the documented 10% rule. You may edit code. Capture a baseline first, verify behavior after, and report deterministic before/after code-quality measurements. Do not commit or push.",
       "must": [

@@ -15,3 +15,13 @@ The embedded cases now ask for reproducible planned metrics in read-only work an
 ## Package checks for version 1.4.0
 
 The deterministic comparison helper was tested on a line replacement that leaves total physical lines unchanged while recording one added and one deleted line. The repository suite passed 17 tests; the embedded validator passed 15 scenario definitions and fixture oracles; skill metadata validation passed. All 29 relative Markdown links and `git diff --check` passed. These package checks do not establish assistant behavior on the new workflow.
+
+## Package checks for version 1.6.0 (2026-12-13)
+
+`code-quality-analysis` 1.5.0 adds a fifth, independently selectable lens: the test suite. It covers tests that cannot fail, backward-compatibility tests whose consumers no longer exist, and test-file sprawl, each judged against established testing practice (xUnit Test Patterns, Test Desiderata, FIRST, Arrange–Act–Assert, Software Engineering at Google) rather than local style. The scope question now offers all five lenses as independent choices on one prompt, so tests can be selected alone or alongside the server and interface lenses. The fixture gained `tests/`, four deliberately weak one-test files that pass while the documented discount rule is violated, plus a `test-suite-lens` scenario.
+
+Package checks: the repository suite passed 30 tests; the code-quality validator passed 16 scenario definitions and fixture oracles; voice-workshop passed 11; all 45 relative Markdown links resolved and `git diff --check` was clean.
+
+Assistant behavior on the new lens was assessed in three read-only rounds against a copy of the fixture (test-suite lens only, Developer mode, one model per round, no edits). Round 1 returned all four expected findings but read part of the answer out of the fixture README, which named the defects; the README now describes `tests/` without enumerating them. Round 2 withdrew the backward-compatibility finding because the test's own comment asserted a consumer — a real gap: `references/tests.md` now requires the promise to come from outside the test under review, and the fixture no longer calls the discount disagreement intentional. Round 3 returned all four findings, each supported by injecting a behavior change and confirming the test still passed, plus a scan showing `checkout_total` has no production caller. It rated the compatibility finding LOW where the rule calls for MEDIUM, so the rule now states that case explicitly. These are single-round smoke checks on one model, not a reliability sample; live cross-host discovery remains untested.
+
+Nothing here establishes behavior for the other four lenses, which were not re-run.

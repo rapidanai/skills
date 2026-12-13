@@ -1,15 +1,15 @@
 ---
 name: code-quality-analysis
-description: Use when asked for a codebase quality review, SOLID analysis, design inconsistencies, agentic discoverability, dead code, or orphaned artifacts.
+description: Use when asked for a codebase quality review, SOLID analysis, design inconsistencies, test-suite quality, agentic discoverability, dead code, or orphaned artifacts.
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: Jon Deavers
 ---
 
 # Code Quality Analysis
 
-Analyze code through four lenses: backend SOLID, frontend SOLID, agentic discoverability, and orphaned artifacts. Reports describe practical problems with verified `file:line` evidence. Plans prescribe implementation separately. Presentation can be Developer, Plain language, or Learning; analysis quality stays the same.
+Analyze code through five lenses: backend SOLID, frontend SOLID, the test suite, agentic discoverability, and orphaned artifacts. Any lens or combination is selectable, including the test suite on its own. Reports describe practical problems with verified `file:line` evidence. Plans prescribe implementation separately. Presentation can be Developer, Plain language, or Learning; analysis quality stays the same.
 
 ## Runtime adaptation
 
@@ -31,13 +31,13 @@ For read-only requests or environments, retain discovery in working context and 
 
 ### 2. Analyze
 
-Read [lenses.md](references/lenses.md). Run the selected lenses using up to four independent read-only subagents when available and permitted, or sequential passes otherwise. Skip lenses with no relevant source path and record why. For static/SPA projects, the backend lens still examines build/ops tooling and auxiliary servers when present.
+Read [lenses.md](references/lenses.md). Run the selected lenses using up to five independent read-only subagents when available and permitted, or sequential passes otherwise. Skip lenses with no relevant source path and record why; a selected test lens whose discovery found no test root records that no suite was present instead of reporting it clean. For static/SPA projects, the backend lens still examines build/ops tooling and auxiliary servers when present.
 
 Give each delegate its lens brief, discovered paths, absolute repository root, scope, and the instruction to return `file:line` observations without prescriptions. Ask delegates not to delegate further. Do not seed them with suspected issues or preferred patterns. A narrow orphan-only request runs only that lens.
 
 ### 3. Verify and report
 
-Use [report.md](references/report.md), rendered according to the selected mode. Read every finding's cited source yourself, verify line numbers and surrounding context, and discard unsupported observations. Merge cross-lens duplicates. Require a concrete consequence, such as incorrect behavior, repeated change sites, or demonstrated testing/navigation difficulty. SOLID heuristics are investigation cues, not reasons to impose abstractions. Distinguish framework requirements from avoidable design problems. For applicable ecosystems, consult [ecosystem notes](references/ecosystem-notes.md).
+Use [report.md](references/report.md), rendered according to the selected mode. Read every finding's cited source yourself, verify line numbers and surrounding context, and discard unsupported observations. Merge cross-lens duplicates. Require a concrete consequence, such as incorrect behavior, repeated change sites, or demonstrated testing/navigation difficulty. A test finding must show either that the test would still pass under the behavioral edit it claims to guard, or that the compatibility path it pins has no supported consumer; otherwise report it as an open question. SOLID heuristics are investigation cues, not reasons to impose abstractions. Distinguish framework requirements from avoidable design problems. For applicable ecosystems, consult [ecosystem notes](references/ecosystem-notes.md).
 
 Confirm potential orphans with a second search using alternate names and dynamic-reference patterns. Lack of an internal caller does not prove a public API is unused; historical migrations can remain necessary. Report unresolved usage as uncertainty, not confirmed dead code. Explicitly distinguish lenses with no findings from skipped or incomplete lenses. Do not invent findings. Report inspected/skipped/inaccessible scope and checks actually performed. This review is not a comprehensive security, correctness, performance, or accessibility audit.
 

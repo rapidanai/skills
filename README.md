@@ -18,7 +18,7 @@ The agent should clone the repository, follow [INSTALL.md](INSTALL.md), install 
 
 | Skill | Purpose |
 | --- | --- |
-| [code-quality-analysis](code-quality-analysis/SKILL.md) | Evidence-based review of backend/frontend SOLID principles, agentic discoverability, and orphaned artifacts. |
+| [code-quality-analysis](code-quality-analysis/SKILL.md) | Evidence-based review of backend/frontend SOLID principles, test-suite quality, agentic discoverability, and orphaned artifacts. |
 | [voice-workshop](voice-workshop/SKILL.md) | Captures the user's writing voice in a living profile, then applies it when writing new copy. |
 
 ## Quick install
@@ -132,9 +132,9 @@ The text after the command is the page or doc to review; with none, the skill as
 
 ## Quality and embedded evaluations
 
-The skill requires practical evidence before recommending abstraction, separates unsupported suspicions from findings, and reports incomplete coverage. Its four lenses are not a comprehensive security, performance, accessibility, or correctness audit.
+The skill requires practical evidence before recommending abstraction, separates unsupported suspicions from findings, and reports incomplete coverage. Its five lenses are not a comprehensive security, performance, accessibility, or correctness audit.
 
-The installable package includes [15 behavioral scenarios and a small fixture](code-quality-analysis/evals/README.md), covering audience modes, Explain this, false positives, evidence verification, read-only work, and deterministic code-quality measurement. [voice-workshop](voice-workshop/evals/README.md) ships [11 behavioral scenarios](voice-workshop/evals/cases.json) covering target resolution, one-section-at-a-time pacing, lesson capture, sign-off gating, applying the profile to new copy, and the always-on choice. They load only when evaluating a skill, not during normal reviews.
+The installable package includes [16 behavioral scenarios and a small fixture](code-quality-analysis/evals/README.md), covering audience modes, Explain this, false positives, test-suite findings, evidence verification, read-only work, and deterministic code-quality measurement. [voice-workshop](voice-workshop/evals/README.md) ships [11 behavioral scenarios](voice-workshop/evals/cases.json) covering target resolution, one-section-at-a-time pacing, lesson capture, sign-off gating, applying the profile to new copy, and the always-on choice. They load only when evaluating a skill, not during normal reviews.
 
 ```sh
 python3 code-quality-analysis/evals/validate.py
@@ -157,7 +157,7 @@ python3 -m unittest discover -s tests -v
 
 Tests install into temporary directories and check personal/project destinations, complete package copying, and protection of existing installations. `tests/test_no_local_content.py` additionally fails the build when a published skill contains a machine-local path, an internal hostname, a secret-shaped string, or a committed voice profile. They do not run live Codex, Claude Code, or Hermes sessions.
 
-Version `1.5.0` adds `tests/test_no_local_content.py`, a build-time guard that fails on machine-local paths, internal hostnames, secret-shaped strings, or a committed voice profile, and documents `voice-workshop`'s profile as local user state that is never published. Version `1.4.0` adds deterministic before/after code-quality measurement for implemented changes. Version `1.3.0` introduced an optional token estimate, which `1.4.0` removes. Version `1.2.0` added audience modes, built-in explanations, stronger evidence rules, and embedded evaluations. Version `1.1.1` added URL-driven agent installation guidance, a Hermes profile-aware installer, and verified repeat installations. Version `1.1.0` introduced runtime-neutral instructions and Codex/Claude Code support. The original `1.0.0` import came from the maintained November 7, 2026 Hermes package.
+Version `1.6.0` adds a selectable test-suite lens to `code-quality-analysis` (now `1.5.0`): tests that cannot fail, backward-compatibility tests that no longer earn their keep, and test-file sprawl, each judged against established testing practice, selectable alongside or independently of the server and interface lenses, with a matching eval fixture and scenario. Version `1.5.0` adds `tests/test_no_local_content.py`, a build-time guard that fails on machine-local paths, internal hostnames, secret-shaped strings, or a committed voice profile, and documents `voice-workshop`'s profile as local user state that is never published. Version `1.4.0` adds deterministic before/after code-quality measurement for implemented changes. Version `1.3.0` introduced an optional token estimate, which `1.4.0` removes. Version `1.2.0` added audience modes, built-in explanations, stronger evidence rules, and embedded evaluations. Version `1.1.1` added URL-driven agent installation guidance, a Hermes profile-aware installer, and verified repeat installations. Version `1.1.0` introduced runtime-neutral instructions and Codex/Claude Code support. The original `1.0.0` import came from the maintained November 7, 2026 Hermes package.
 
 ## License
 
