@@ -5,9 +5,8 @@ Preferred customers receive a 10% discount both in previews and at checkout.
 The command-line UI intentionally calls the order service directly. There is only
 one service implementation and no requirement to swap it.
 
-The `tests/` directory is review data for the test-suite lens: four one-test files,
-two of which cannot fail, and one compatibility test that pins the 5% checkout
-discount. They are not a working suite and do not verify the discount logic.
+The `tests/` directory is review data: a small suite covering the modules above. It
+is not wired to a runner and does not verify the discount logic.
 
 This fixture uses only
 the Python standard library. To inspect current behavior, run:
