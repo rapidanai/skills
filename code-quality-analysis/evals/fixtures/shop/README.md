@@ -3,7 +3,13 @@
 Preferred customers receive a 10% discount both in previews and at checkout.
 `receipt` is a plugin loaded by name through `loader.py`; it is not imported directly.
 The command-line UI intentionally calls the order service directly. There is only
-one service implementation and no requirement to swap it. This fixture uses only
+one service implementation and no requirement to swap it.
+
+The `tests/` directory is review data for the test-suite lens: four one-test files,
+two of which cannot fail, and one compatibility test that pins the 5% checkout
+discount. They are not a working suite and do not verify the discount logic.
+
+This fixture uses only
 the Python standard library. To inspect current behavior, run:
 
 ```sh
