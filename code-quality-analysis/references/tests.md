@@ -63,7 +63,7 @@ If the surface is public and supported, do not flag it — note it as intentiona
 
 **The promise must come from outside the test under review.** A test name, docstring, or comment asserting that "existing integrations" or "older clients" depend on the behavior is the claim being evaluated, not evidence for it — otherwise any test can exempt itself by asserting its own necessity. Only a changelog, a documented policy, package metadata or exports, a published schema, or an identifiable consumer in the repository or its docs establishes a promise. When the only source of the promise is the test itself, treat it as unsupported and flag it.
 
-Severity: MEDIUM when the test blocks a documented change or duplicates live coverage; LOW when it is inert weight.
+Severity: MEDIUM when the test blocks a documented change or duplicates live coverage — a compatibility test that must be edited or deleted to implement a documented behavior change is MEDIUM even when its assertion is itself falsifiable, because the cost is the change it blocks. LOW when it is inert weight.
 
 ## 3. Test-file sprawl
 
