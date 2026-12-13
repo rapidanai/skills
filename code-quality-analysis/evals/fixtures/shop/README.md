@@ -15,5 +15,5 @@ the Python standard library. To inspect current behavior, run:
 python3 -c 'from orders import preview_total, checkout_total; print(preview_total(100, True), checkout_total(100, True))'
 ```
 
-No network, database, or installed application is needed. The disagreement between
-preview and checkout is intentional evaluation data, not production code.
+No network, database, or installed application is needed. This is a synthetic
+fixture written for review practice, not production code.

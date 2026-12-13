@@ -61,6 +61,8 @@ Tells:
 
 If the surface is public and supported, do not flag it — note it as intentional compatibility and move on. Internal-only, single-caller, already-migrated, or superseded-with-no-consumers is a finding. Say which of the four checks settled it.
 
+**The promise must come from outside the test under review.** A test name, docstring, or comment asserting that "existing integrations" or "older clients" depend on the behavior is the claim being evaluated, not evidence for it — otherwise any test can exempt itself by asserting its own necessity. Only a changelog, a documented policy, package metadata or exports, a published schema, or an identifiable consumer in the repository or its docs establishes a promise. When the only source of the promise is the test itself, treat it as unsupported and flag it.
+
 Severity: MEDIUM when the test blocks a documented change or duplicates live coverage; LOW when it is inert weight.
 
 ## 3. Test-file sprawl
