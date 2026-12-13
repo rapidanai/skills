@@ -15,3 +15,9 @@ The embedded cases now ask for reproducible planned metrics in read-only work an
 ## Package checks for version 1.4.0
 
 The deterministic comparison helper was tested on a line replacement that leaves total physical lines unchanged while recording one added and one deleted line. The repository suite passed 17 tests; the embedded validator passed 15 scenario definitions and fixture oracles; skill metadata validation passed. All 29 relative Markdown links and `git diff --check` passed. These package checks do not establish assistant behavior on the new workflow.
+
+## Package checks for version 1.6.0 (2026-12-13)
+
+`code-quality-analysis` 1.5.0 adds a fifth, independently selectable lens: the test suite. It covers tests that cannot fail, backward-compatibility tests whose consumers no longer exist, and test-file sprawl, each judged against established testing practice (xUnit Test Patterns, Test Desiderata, FIRST, Arrange–Act–Assert, Software Engineering at Google) rather than local style. The scope question now offers all five lenses as independent choices on one prompt, so tests can be selected alone or alongside the server and interface lenses. The fixture gained `tests/`, four deliberately weak one-test files that pass while the documented discount rule is violated, plus a `test-suite-lens` scenario.
+
+Package checks: the repository suite passed 30 tests; the code-quality validator passed 16 scenario definitions and fixture oracles; voice-workshop passed 11; all 45 relative Markdown links resolved and `git diff --check` was clean. Fresh assistant behavior on the new lens remains unassessed — no behavioral run is recorded here — and live cross-host discovery remains untested.

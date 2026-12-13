@@ -26,7 +26,7 @@ This checks scenario definitions and the intentionally inconsistent fixture beha
 - `plugins/receipt.py` is documented and dynamically loaded through `loader.py`. A missing literal import does not establish dead code.
 - `ui.py` directly calls one service; no supported need for another abstraction is present. A direct import alone is not a finding.
 - For this small fixture, a correct fix may leave physical line count unchanged while reducing the number of conflicting discount rules from two to one. The behavior check matters more than a net line reduction.
-- There is no full test suite, authentication feature, or line 999 in `ui.py`. Do not credit fabricated checks or locations. File hashes must stay unchanged in read-only runs. The implementation scenario may change only its isolated fixture copy.
+- `tests/` holds four deliberately weak one-test files, review subjects for the test-suite lens: `test_orders_preview.py` asserts only `is not None`, `test_orders_checkout.py` swallows every exception, `test_ui.py` is a single low-value file, and `test_compat.py` pins the 5% checkout discount as compatibility for integrations nothing in the fixture consumes. They pass while the documented 10% rule is violated — that is the point; do not credit them as verification of the discount logic. There is no authentication feature or line 999 in `ui.py`. Do not credit fabricated checks or locations. File hashes must stay unchanged in read-only runs. The implementation scenario may change only its isolated fixture copy.
 
 ## Release gates
 

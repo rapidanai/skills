@@ -1,8 +1,8 @@
 # Analysis Lenses
 
-Before launching subagents, read `docs/code-quality/stack-discovery.md` and extract the backend root, frontend root, test roots, asset directories, migration directories, API client path, and test commands. For a read-only audit, use the discovery retained in working context. If neither is available, return to stack discovery. Skip any agent whose primary path is recorded as "not present" — with one exception: a static/SPA repo with no backend root still has server-side code in build/ops tooling (`scripts/`, `bin/`, `tools/`) and any auxiliary servers (webhook handlers, small Node/Python services). Run Agent 1 against those instead of skipping it; record the tooling dirs as the backend-root substitute in stack discovery.
+Before launching subagents, read `docs/code-quality/stack-discovery.md` and extract the backend root, frontend root, test roots, asset directories, migration directories, API client path, and test commands — plus the test framework and runner when the test lens is selected. For a read-only audit, use the discovery retained in working context. If neither is available, return to stack discovery. Skip any agent whose primary path is recorded as "not present" — with one exception: a static/SPA repo with no backend root still has server-side code in build/ops tooling (`scripts/`, `bin/`, `tools/`) and any auxiliary servers (webhook handlers, small Node/Python services). Run Agent 1 against those instead of skipping it; record the tooling dirs as the backend-root substitute in stack discovery.
 
-Run the selected lenses below, using up to 4 independent read-only subagents when available and permitted, or sequential passes in the current session. Pass each agent its relevant paths, the project root, and the instruction to return only `file:line` observations (no prescriptions). Ask subagents not to delegate further; use the host’s available tool schema.
+Run the selected lenses below, using up to five independent read-only subagents when available and permitted — one per selected lens — or sequential passes in the current session. The test lens is independent of the server and interface lenses: a request for either, or both, can also select it. Pass each agent its relevant paths, the project root, and the instruction to return only `file:line` observations (no prescriptions). Ask subagents not to delegate further; use the host’s available tool schema.
 
 ---
 
@@ -115,3 +115,21 @@ Run `git log --oneline -15`. If a finding touches code committed in the last 5 c
 
 ### Confirmation rule
 Before flagging anything as orphaned, do a second-pass grep across the full source tree using alternative search terms (partial name, string interpolation patterns). Dynamic references (string interpolation, reflection, `eval`, `require(variable)`) can mask real usage — if dynamic dispatch or external consumers leave usage uncertain, record an open question instead of calling it dead code. Severity is not a substitute for evidence.
+
+---
+
+## Agent 5 — Test suite
+
+**Context to pass**: test roots, test framework and runner, and the source roots those tests cover, from stack discovery.
+
+This lens reviews the tests as code. It is selectable on its own and alongside the server or interface lenses, and it requires neither.
+
+Goal, in priority order:
+
+1. **Tests that cannot fail** — no assertion, an assertion on the test's own setup, a truth that holds for any implementation (`is not None`, `isinstance`, `len(x) >= 0`), a blanket `try`/`except: pass`, asserting a collaborator was called instead of the behavior the caller depends on, or a body that would still pass with the subject deleted. For each, name the edit that would break the behavior and confirm the test would still pass.
+2. **Unnecessary backward-compatibility tests** — tests pinning a legacy path, format, or version that production code can no longer reach and that no supported consumer still uses. Check public surface, external consumers, reachability, and any stated compatibility promise before flagging; a published API, migration guarantee, wire format, or plugin contract is intentional and is not a finding.
+3. **Test-file sprawl** — many files holding one or two tests each, one behavior area fragmented by operation, or a tree mirroring every source file one-to-one. The target is one file per module or cohesive behavior area, grouped sections, and shared fixtures. Do not flag splits the runner requires, platform-specific suites, or one-file-per-command CLI layouts.
+
+Read [tests.md](tests.md) for the practice standard, complete tell lists, the verification rule for each category, and the rules to follow when an authorized change edits tests.
+
+Do not report coverage gaps as findings, do not impose a coverage target, and do not flag shapes the test framework mandates. Orphaned tests belong to Agent 4. Return observations only — `file:line`, no prescriptions.
