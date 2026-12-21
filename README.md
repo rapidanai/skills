@@ -1,167 +1,107 @@
 # Rapidan AI Skills
 
-Reusable agent skills for **Codex, Claude Code, and Hermes**.
+Reusable skills for Codex, Claude Code, and Hermes.
 
 ## Install with your agent
 
-Give your Codex, Claude Code, or Hermes agent this request:
+Ask your agent to install a named skill:
 
 ```text
 Install code-quality-analysis from https://github.com/rapidanai/skills.git
 ```
 
-The agent should clone the repository, follow [INSTALL.md](INSTALL.md), install for its own runtime, and verify the files. Name one or more skills in your request, or explicitly ask for all skills. If several skills are available and you have not chosen, the agent will show the list and ask. You do not need to choose folders or run commands yourself. Codex and Claude Code default to personal installation; Hermes uses its active profile. Existing differing copies are preserved for review. Network access and permission to write the destination are required.
-
-**For agents:** [INSTALL.md](INSTALL.md) is the installation procedure. Discover packages with `python3 install.py --list` and install only the requested selection. The repository root is not a skill package.
+The agent follows [INSTALL.md](INSTALL.md), installs for its own runtime, and verifies the files. Name the skills you want or ask for all of them. Existing installs with different content stay in place for review.
 
 ## Available skills
 
 | Skill | Purpose |
 | --- | --- |
-| [code-quality-analysis](code-quality-analysis/SKILL.md) | Evidence-based review of backend/frontend SOLID principles, test-suite quality, agentic discoverability, and orphaned artifacts. |
-| [voice-workshop](voice-workshop/SKILL.md) | Captures the user's writing voice in a living profile, then applies it when writing new copy. |
+| [code-quality-analysis](code-quality-analysis/SKILL.md) | Review backend and frontend design, tests, ease of finding code, and potentially unused files. |
+| [voice-workshop](voice-workshop/SKILL.md) | Record your writing preferences and apply them to new copy. |
 
 ## Quick install
 
-Requires Git and Python 3. Clone once:
+Clone with Git and run the command for your assistant. On Windows, use `py -3` if `python3` is unavailable.
 
 ```sh
 git clone https://github.com/rapidanai/skills.git
 cd skills
-```
 
-Install for your user account (available across local projects):
-
-```sh
-# Codex
 python3 install.py --agent codex --skills code-quality-analysis
-
-# Claude Code
 python3 install.py --agent claude --skills code-quality-analysis
-
-# Hermes (inside a session with its active HERMES_HOME exported)
 python3 install.py --agent hermes --skills code-quality-analysis
 ```
 
-Run the command for your assistant. For Hermes outside an active session, pass `--hermes-home /absolute/path/to/active/profile` as described in [INSTALL.md](INSTALL.md). On Windows, use `py -3` instead of `python3` if needed. Start a new assistant session after installing.
-
-To install for one existing project instead:
-
-```sh
-python3 install.py --agent codex --skills code-quality-analysis --project /path/to/project
-python3 install.py --agent claude --skills code-quality-analysis --project /path/to/project
-```
-
-The installer copies the entire skill, including references and Codex UI metadata. It does not change assistant settings, install dependencies, or overwrite existing skills. Project installations can be committed with your project for teammates.
+Codex and Claude Code default to a personal install. Add `--project /path/to/project` to install into one existing checkout. Hermes uses the active `HERMES_HOME`; outside that session, pass `--hermes-home /absolute/path/to/active/profile`. Start a new session after installing.
 
 ### Choose skills
 
-```sh
-python3 install.py --list
-python3 install.py --agent codex --skills code-quality-analysis
-python3 install.py --agent codex --all
-```
-
-`--skills` accepts one or more space-separated names. The same selection options work with `--agent claude` and `--agent hermes`. Unknown names fail before any installation; existing conflicts are checked across the selection before copying. If no selection is given, a sole available skill is installed; multiple available skills require `--skills` or explicit `--all`.
+Run `python3 install.py --list` to see what is available. Give one or more names to `--skills`, or pass `--all`. The installer copies the entire package, including references and UI metadata, without changing settings or installing dependencies. It checks for conflicts across the requested selection before copying.
 
 ### Manual installation
 
-Copy the entire skill directory — for example `voice-workshop/` — into the appropriate location:
-
-| Assistant | Personal skills directory | Project skills directory |
-| --- | --- | --- |
-| Codex | `~/.agents/skills/` | `.agents/skills/` |
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
-| Hermes | Your active profile’s `skills/software-development/` | Follow your Hermes profile configuration |
-
-For example, a personal Codex installation ends at `~/.agents/skills/code-quality-analysis/SKILL.md`. For a named Hermes profile, the usual destination is `~/.hermes/profiles/<profile>/skills/software-development/code-quality-analysis/`.
-
-These are local installations. Hosted/cloud sessions need the skill available in their own supported environment. See the official [Codex skill documentation](https://learn.chatgpt.com/docs/build-skills) and [Claude Code skill documentation](https://code.claude.com/docs/en/skills) for discovery rules and hosted-session limitations.
+Copy the whole skill directory to the appropriate location in [the install guide](INSTALL.md). The repo root is not a skill. Hosted sessions need the package in their own environment; see [Codex](https://learn.chatgpt.com/docs/build-skills) or [Claude Code](https://code.claude.com/docs/en/skills) for discovery rules.
 
 ## Use it
 
-In Codex:
+| Assistant | Code quality | Voice workshop |
+| --- | --- | --- |
+| Codex | `$code-quality-analysis Review this repository.` | `$voice-workshop docs/home.md` |
+| Claude Code | `/code-quality-analysis Review this repository.` | `/voice-workshop docs/home.md` |
+| Hermes | Ask to use `code-quality-analysis` on the checkout. | `/voice-workshop docs/home.md` |
 
-```text
-$code-quality-analysis Review this repository. Developer mode, report only, all applicable lenses.
-```
-
-In Claude Code:
-
-```text
-/code-quality-analysis Review this repository. Developer mode, report only, all applicable lenses.
-```
-
-In Hermes, ask to use `code-quality-analysis` with the same scope. Natural requests such as “analyze the codebase” or “find orphaned code” can also activate the skill.
-
-When the target checkout or paths are clear, the skill starts a read-only, findings-only review in Developer mode, applying the relevant lenses within scope. It asks only when a consequential choice is unresolved, reuses unchanged stack discovery, verifies source citations, and reserves optional parallel subagents for broad audits. Ask for a different presentation or an implementation plan explicitly. No additional skills, MCP servers, or local models are required.
+A clear code review starts read-only and returns findings in Developer mode. Name a path or lens to narrow the scope. Ask for a plan if you want one; plans do not authorize edits. The review verifies citations and explains coverage limits. It is not a comprehensive security, performance, accessibility, or correctness audit.
 
 ## Choose a presentation mode
 
-| Mode | What you receive |
-| --- | --- |
-| **Developer** | Technical findings, source citations, confidence, and practical consequences |
-| **Plain language** | An accessible architectural summary with a compact evidence trail; requested plans explain proposed changes, benefits, risks, and validation |
-| **Learning** | Developer detail plus a short explanation of each distinct finding and proposed change |
+- **Developer:** technical findings, citations, confidence, and impact.
+- **Plain language:** practical consequences with a compact evidence trail.
+- **Learning:** Developer detail plus short explanations.
 
-All modes use the same analysis depth. “Non-technical” and “educate” are accepted as aliases. You can switch modes during the review. Every question offers **Explain this**; Learning provides that context automatically. An explanation does not choose an answer or authorize changes.
-
-For read-only reviews, the skill reports observed findings and names useful checks for a proposed fix. After an authorized implementation, it compares measured code quality before and after on the same scope: physical source lines, added and deleted lines, finding-specific behavior, and relevant test or lint results. A line reduction alone does not establish an improvement. See [the measurement guide](code-quality-analysis/references/code-metrics.md).
-
-For example:
-
-```text
-Use code-quality-analysis in Plain language mode. Review all applicable lenses, stay read-only, and include a small-change plan with reproducible before/after checks.
-```
+The evidence standard stays the same. Switch modes during the review or choose **Explain this** when the skill asks a question. After authorized edits, use the [measurement guide](code-quality-analysis/references/code-metrics.md) to compare code and behavior; a line reduction alone does not show improvement.
 
 ### Voice workshop
 
-In Codex:
-
-```text
-$voice-workshop docs/home.md
-```
-
-In Claude Code and Hermes:
-
-```text
-/voice-workshop docs/home.md
-```
-
-The text after the command is the page or doc to review; with none, the skill asks for it. It presents one section at a time, edits the copy toward your voice, and records each decision — the rule, the before/after, and the reason — in a profile at `~/.voice-workshop/profile.md`. The profile grows across sessions, so future writing needs less editing. Ask for new copy instead of a review and the same profile is applied to the draft. The profile is local user state: it lives outside the installed skill, it is never published to this repository, and updating or reinstalling the skill leaves it untouched — this repository ships only the blank template. See [the skill](voice-workshop/SKILL.md).
+Review one section at a time and record approved lessons in your local voice profile. Ask for new copy to apply the profile instead. Reinstalling the skill leaves your profile alone; this repo ships only the blank template. See [the skill](voice-workshop/SKILL.md).
 
 ## Quality and embedded evaluations
 
-The skill requires practical evidence before recommending abstraction, separates unsupported suspicions from findings, and reports incomplete coverage. Its five lenses are not a comprehensive security, performance, accessibility, or correctness audit.
-
-The installable package includes [19 behavioral scenarios and a small fixture](code-quality-analysis/evals/README.md), covering audience modes, Explain this, read-only defaults, discovery reuse, false positives, test-suite findings, evidence verification, and deterministic code-quality measurement. [voice-workshop](voice-workshop/evals/README.md) ships [11 behavioral scenarios](voice-workshop/evals/cases.json) covering target resolution, one-section-at-a-time pacing, lesson capture, sign-off gating, applying the profile to new copy, and the always-on choice. They load only when evaluating a skill, not during normal reviews.
+Use the [code-quality](code-quality-analysis/evals/README.md) and [voice workshop](voice-workshop/evals/README.md) scenarios to test assistant behavior. These commands validate the definitions and fixtures; they do not run an assistant.
 
 ```sh
 python3 code-quality-analysis/evals/validate.py
 python3 voice-workshop/evals/validate.py
 ```
 
-This validates the evaluation definitions and fixture behavior; it does not run an assistant or measure implemented changes. See [evaluation status](docs/quality-evaluation-notes.md) for what has and has not been tested.
+See the [evaluation record](docs/quality-evaluation-notes.md) for runs, results, and limits.
 
 ## Update or uninstall
 
-Run `git pull --ff-only` in this checkout to get updates. Identical reinstallations succeed without changes. To replace a differing installation, first back up any local edits and remove **only that skill's installed directory** from the location above, then rerun the installer. Removing that directory also uninstalls the skill. One skill's directory is independent of the other's. Restart your assistant session afterward. Avoid duplicate personal and project copies unless you intend to manage both.
+Use `git pull --ff-only` in the source checkout. An identical reinstall leaves files alone. To replace a differing copy, back up local edits, remove **only that skill’s installed directory**, then reinstall and start a new session. To uninstall, remove that same directory. Avoid duplicate personal and project copies unless you intend to maintain both.
 
 ## Development
 
-This repository is the canonical source; update installed copies from here. Work lands on `dev` and is published by merging `dev` into `main` — `main` is what clones and installers receive. See [branching and publishing](docs/branching.md).
+Develop on `dev`; publish by merging `dev` into `main`. Follow the [branch rules](docs/branching.md) and [contributor instructions](AGENTS.md).
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-Tests install into temporary directories and check personal/project destinations, complete package copying, and protection of existing installations. `tests/test_no_local_content.py` additionally fails the build when a published skill contains a machine-local path, an internal hostname, a secret-shaped string, or a committed voice profile. They do not run live Codex, Claude Code, or Hermes sessions.
+The tests verify installation, protect existing files, and check for private content in distributed skills.
 
-Version `1.6.0` adds a selectable test-suite lens to `code-quality-analysis` (now `1.5.0`): tests that cannot fail, backward-compatibility tests that no longer earn their keep, and test-file sprawl, each judged against established testing practice, selectable alongside or independently of the server and interface lenses, with a matching eval fixture and scenario. Version `1.5.0` adds `tests/test_no_local_content.py`, a build-time guard that fails on machine-local paths, internal hostnames, secret-shaped strings, or a committed voice profile, and documents `voice-workshop`'s profile as local user state that is never published. Version `1.4.0` adds deterministic before/after code-quality measurement for implemented changes. Version `1.3.0` introduced an optional token estimate, which `1.4.0` removes. Version `1.2.0` added audience modes, built-in explanations, stronger evidence rules, and embedded evaluations. Version `1.1.1` added URL-driven agent installation guidance, a Hermes profile-aware installer, and verified repeat installations. Version `1.1.0` introduced runtime-neutral instructions and Codex/Claude Code support. The original `1.0.0` import came from the maintained November 7, 2026 Hermes package.
+### Version history
+
+- Repository `1.6.0`: adds the test-suite lens (`code-quality-analysis` `1.5.0`).
+- `1.5.0`: adds the private-content check and documents voice-profile storage.
+- `1.4.0`: replaces the `1.3.0` token estimate with measured code and behavior changes.
+- `1.2.0`: adds audience modes, question explanations, evidence rules, and evaluations.
+- `1.1.1`: adds URL-driven installation and Hermes profile selection.
+- `1.1.0`: adds runtime-neutral guidance for Codex and Claude Code.
+- `1.0.0`: imports the November 7, 2026 Hermes package.
 
 ### Unreleased
 
-`code-quality-analysis` 1.6.0 starts clear reviews read-only without setup questions, reuses stack discovery while inputs stay unchanged, and reserves parallel delegates for broad audits. Test-suite findings use evidence specific to each category, including concrete maintenance costs for scattered tests. See [evaluation notes](docs/quality-evaluation-notes.md) for the before/after smoke checks.
+`code-quality-analysis` `1.6.0` skips setup questions for clear reviews, reuses current stack discovery, reserves delegates for broad audits, and uses separate evidence rules for each test-finding category. See the [smoke checks](docs/quality-evaluation-notes.md).
 
 ## License
 

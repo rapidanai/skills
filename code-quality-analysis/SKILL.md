@@ -9,54 +9,52 @@ metadata:
 
 # Code Quality Analysis
 
-Analyze code through five lenses: backend SOLID, frontend SOLID, the test suite, agentic discoverability, and orphaned artifacts. Any lens or combination is selectable, including the test suite on its own. Reports describe practical problems with verified `file:line` evidence. Plans prescribe implementation separately. Presentation can be Developer, Plain language, or Learning; analysis quality stays the same.
+Review any combination of five lenses: backend SOLID, frontend SOLID, test suite, agentic discoverability, and orphaned artifacts. Report practical problems with verified `file:line` evidence. Keep findings separate from implementation plans.
 
 ## Runtime adaptation
 
-This skill supports Codex, Claude Code, and Hermes without requiring another skill, MCP server, local model, or delegation. Use [runtime guidance](references/runtimes.md) when you need to map a host-specific interaction to available tools. Resolve reference links relative to the installed skill; resolve project paths relative to the repository under review. Respect the user's scope and repository instructions.
+Use the [guide for Codex, Claude Code, or Hermes](references/runtimes.md) as needed. Resolve skill links from this directory and project paths from the checkout. No other skill, MCP server, local model, or delegate is required.
 
 ## Workflow
 
 ### 0. Set scope and start
 
-When the target checkout or paths are clear, start the review in the same turn. Defaults: Developer presentation, findings only, read-only, all applicable lenses **within the requested target**. A named path or lens narrows that scope; honor supplied choices, including requests for Plain language, Learning, or a plan. No question is needed just to confirm a default. State material defaults and actual coverage in the report.
+Start a clear request in the same turn. Default to Developer mode, findings only, read-only, and all applicable lenses within the requested scope. A named path or lens narrows scope. Respect explicit choices and repository instructions.
 
-Ask only when a missing decision materially changes the work (for example, two plausible checkouts), or the user requests a choice. Use [questions.md](references/questions.md) for those decisions and [modes.md](references/modes.md) for presentation or “Explain this”. Report-only work never needs a refactor-appetite decision; a plan never authorizes implementation.
+Ask only if the answer changes the work or the user requests a choice. See [questions](references/questions.md) for scope and approvals and [modes](references/modes.md) for Developer, Plain language, Learning, and “Explain this.” Findings alone need no refactor appetite. A plan does not authorize edits.
 
 ### 1. Discover the stack
 
-Check `docs/code-quality/stack-discovery.md` and use the [discovery freshness rules](references/stack-discovery-format.md). If the recorded baseline matches relevant inputs and paths, reuse it without rescanning manifests or command sources. If discovery is missing, unverified, or stale, inspect current files; refresh only affected fields when the change is localized. Always inspect current finding evidence, regardless of discovery reuse. Never infer paths from framework knowledge alone.
-
-Keep discovery in working context unless a write is authorized. A read-only review adds or refreshes no files and does not run checks that write into the checkout. Respect any restriction on paths you may inspect, and disclose resulting coverage gaps.
+Check `docs/code-quality/stack-discovery.md` against the [freshness rules](references/stack-discovery-format.md). Reuse it if inputs and paths match. Rediscover missing or unverified information; refresh only affected fields on localized changes. Check actual paths and current source. Keep discovery in working context unless writing is authorized. In read-only reviews, skip any check that writes to the checkout.
 
 ### 2. Analyze
 
-Read only the relevant sections of [lenses.md](references/lenses.md). Handle one-path or one-lens reviews and small checkouts in the current session. Consider up to five independent read-only delegates only for a broad audit with multiple selected lenses and enough independent work to justify handoffs. If delegation is unavailable, disallowed, or fails, finish the selected work locally with the same evidence standard.
+Read the relevant [lens sections](references/lenses.md). Handle one-path, one-lens, or small reviews locally. For broad multi-lens work that benefits from parallelism, use up to five independent read-only delegates; finish locally if unavailable, disallowed, or unsuccessful.
 
-Give each delegate its lens brief, discovered paths, absolute repository root, scope, and the instruction to return `file:line` observations without prescriptions or further delegation. Do not seed suspected issues. Skip lenses with no relevant path and say why. If a selected test lens has no test root, record no suite present; for a static/SPA project, include build/ops tooling or auxiliary servers in a selected backend lens when present.
+Send each delegate its lens brief, discovered paths, absolute root, and scope. Request `file:line` observations only, without seeded suspicions, prescriptions, or further delegation. Explain skipped lenses and missing test roots. In static/SPA projects, a selected backend lens includes build/ops tooling or auxiliary servers when present.
 
 ### 3. Verify and report
 
-Use [report.md](references/report.md) for all modes. Read each finding's cited source yourself, verify line numbers and context, discard unsupported observations, and merge duplicates. Require a concrete consequence, such as incorrect behavior, repeated change sites, or demonstrated testing/navigation difficulty. For test findings, use the category-specific evidence in [tests.md](references/tests.md): a behavior the test misses, an independently unsupported compatibility claim, or a documented navigation/maintenance cost from fragmentation. SOLID heuristics are investigation cues, not reasons to impose abstractions. Distinguish framework requirements from avoidable design problems. Consult [ecosystem notes](references/ecosystem-notes.md) where applicable.
+Use the [report format](references/report.md) in all modes. Read the cited source, confirm line numbers and practical impact, discard unsupported claims, and merge duplicates. Report actual coverage and checks. Distinguish clean, skipped, and incomplete lenses. Use [category-specific evidence](references/tests.md) for test findings. SOLID is a search aid, not a mandate to add abstractions; check [framework conventions](references/ecosystem-notes.md).
 
-Confirm potential orphans with a second search using alternate names and dynamic-reference patterns. Lack of an internal caller does not prove a public API is unused; historical migrations can remain necessary. Report unresolved usage as uncertainty, not confirmed dead code. Explicitly distinguish lenses with no findings from skipped or incomplete lenses. Do not invent findings. Report inspected/skipped/inaccessible scope and checks actually performed. This review is not a comprehensive security, correctness, performance, or accessibility audit.
+For suspected orphans, search again with alternate names and dynamic-reference patterns. Check external consumers and migration history where relevant. Unresolved usage is an open question, not confirmed dead code. These lenses do not replace a security, correctness, performance, or accessibility audit.
 
 ### 4. Plan when requested
 
-If a plan was requested, produce it using [plan.md](references/plan.md) in the selected mode. Otherwise stop at findings. Return plans in chat unless writing one is authorized; when saving, follow the project convention or use `docs/code-quality/plans/<descriptive-name>.md`.
+Use [plan.md](references/plan.md). Return it in chat unless authorized to save it. Use the project’s convention or `docs/code-quality/plans/<descriptive-name>.md`.
 
 ### 5. Implement only when authorized
 
-Before editing, capture the baseline needed for a comparable code-quality evaluation. Implement only the approved scope in dependency order. Derive new-file conventions from the checkout. Run the relevant lint and tests identified in discovery, distinguish existing failures from regressions, and report checks that could not run. Refresh discovery when the project shape changes. Commit, push, deploy, or run database upgrades only when those actions are authorized; this skill grants no extra permission.
+Capture the baseline first. Edit only the approved scope, in dependency order and using checkout conventions. Run relevant tests and lint; separate existing failures from regressions and note unavailable checks. Refresh discovery if project structure changes. Commit, push, deploy, or run migrations only when authorized.
 
 ### 6. Compare measured code quality
 
-After an authorized implementation, use [code-metrics.md](references/code-metrics.md) to compare the same code scope with the captured baseline. Report deterministic measurements such as physical source lines, files changed, and relevant tests or lint results alongside observed behavior. Report added and deleted lines separately; a net line reduction alone is not proof of quality. A review or plan without implemented changes has no after-state: identify useful baseline checks and proposed success criteria, but do not fabricate after metrics.
+Use [code-metrics.md](references/code-metrics.md) on the same scope before and after. Report physical lines, adds/deletes separately, files changed, observed behavior, and verification results. Fewer lines alone do not prove quality. Without implementation, name baseline checks and success criteria; report no measured after-state.
 
 ## Optional integrations
 
-Existing local-model delegation may be used when configured and suitable, but do not change global model settings to run this skill. It is not required.
+Use configured local-model delegation if suitable. Do not change global model settings.
 
 ## Embedded evaluations
 
-When maintaining or evaluating this skill, use [evals/README.md](evals/README.md) for runnable fixtures, behavioral scenarios, and scoring. Do not run or load the eval suite during ordinary user audits. Fixture validation is not evidence that an assistant follows the skill; behavioral results and code-change measurements must be reported separately.
+Use the [eval guide](evals/README.md) only when maintaining or evaluating the skill, not during ordinary audits. Report fixture checks, observed assistant behavior, and code measurements separately.

@@ -1,16 +1,16 @@
 # The review loop
 
-The rhythm of this skill is one section at a time, with the user in the loop on every change. This file is the detailed protocol; SKILL.md is the summary.
+One section at a time, with the user in the loop on every change. This file is the detailed protocol; SKILL.md is the summary.
 
 ## Present one section
 
-Show the current text of exactly one section, verbatim. Format it so it reads cleanly in chat: quote the headline, body, and any transition line as separate lines. Do not paraphrase, summarize, or silently fix typos — the user needs to see what is actually there.
+Show exactly one section's text, verbatim. Format it to read cleanly in chat: quote the headline, body, and any transition line as separate lines. Do not paraphrase, summarize, or silently fix typos — the user needs to see what is there.
 
 Do not include the next section. Do not preview your proposed changes.
 
 ## Let the user speak first
 
-After presenting, stop. Ask nothing leading. The user gives line-level feedback; your job is to receive it. Do not offer a rewrite before they have told you what is wrong. If they ask "what do you think?", give a short, honest read and then hand it back.
+After presenting, stop. Ask nothing leading. The user gives line-level feedback; receive it. Do not offer a rewrite before they have told you what is wrong. If they ask "what do you think?", give a short, honest read and hand it back.
 
 ## Apply corrections exactly
 

@@ -1,13 +1,12 @@
 # Analysis Lenses
 
-Use the stack discovery result (working context or a validated cache) to identify the roots and commands relevant to the selected lenses. If there is no relevant path, skip that lens and report why; a selected test lens with no test root records that no suite was found. A static/SPA repository with no backend root may still have build/ops tooling (`scripts/`, `bin/`, `tools/`) or auxiliary servers (webhook handlers, small Node/Python services). When the backend lens is selected, use those paths if present and record the substitution in discovery.
-
-Run one-path or one-lens reviews and small checkouts locally. For a broad multi-lens audit where independent work merits parallelism, use the [dispatch rule](../SKILL.md#2-analyze) and pass each delegate only its lens brief and relevant discovery context. The test-suite lens is selectable independently of either SOLID lens.
+Use the relevant roots and commands from stack discovery. If a selected backend lens has no server root in a static/SPA repo, check build/ops tooling (`scripts/`, `bin/`, `tools/`) and auxiliary servers; record those paths in discovery. Otherwise explain a skip or note that no test suite was found. See the [dispatch rule](../SKILL.md#2-analyze) for broad audits.
 
 ---
 
 ## SOLID principles reference
-Apply these to both Agent 1 and Agent 2 using the idiomatic tells for each context below.
+
+Apply to both Agent 1 and Agent 2 using the idiomatic tells below.
 
 | Principle | Core smell |
 |-----------|-----------|
@@ -17,7 +16,7 @@ Apply these to both Agent 1 and Agent 2 using the idiomatic tells for each conte
 | **ISP** | Consumer depends on surface area it doesn't use |
 | **DIP** | High-level module directly imports concrete low-level concern |
 
-These are search cues, not automatic violations. Report only a concrete consequence supported by the code: incorrect behavior, repeated change sites, unnecessary coupling that obstructs a real change, or demonstrated testing/navigation difficulty. Simple switches, direct service/API imports, and a single implementation can be appropriate. Do not require interfaces, factories, dependency injection, or more layers merely to match SOLID vocabulary. For each principle, sample breadth before concluding. Report violations with `file:line` and a one-sentence smell description.
+These are search cues, not automatic violations. Report only a concrete consequence supported by the code: incorrect behavior, repeated change sites, unnecessary coupling obstructing a real change, or demonstrated testing/navigation difficulty. Simple switches, direct service/API imports, and a single implementation can be appropriate. Do not require interfaces, factories, DI, or more layers merely to match SOLID vocabulary. For each principle, sample breadth before concluding. Report violations with `file:line` and a one-sentence smell description.
 
 ---
 
@@ -32,9 +31,9 @@ Idiomatic tells per principle:
 - **ISP** — fat base classes, catch-all utility modules.
 - **DIP** — direct imports of DB session, ORM model, or HTTP client inside business logic.
 
-**Verification rule**: Before reporting any finding, read the full function or class body at the cited line. Do not infer a violation from a file name, directory placement, or function signature alone. Discard if the smell is absent when read in full.
+**Verification**: Before reporting a finding, read the full function or class body at the cited line. Do not infer a violation from a file name, directory placement, or function signature alone. Discard if the smell is absent when read in full.
 
-**Framework convention rule**: If a pattern is mandated by the framework's plugin/extension contract, do NOT report it as a SOLID violation. Examples: Moodle's `global $DB` inside `*_add_instance`/`*_update_instance`/`*_delete_instance` callbacks and the `*_supports()` feature-match expression; WordPress `add_action`/`add_filter` hooks; Rails lifecycle callbacks; Django signals. At most, note it once as "framework convention" so the orchestrator can filter it. Only report smells that exist independently of what the framework forces.
+**Framework convention**: If a pattern is mandated by the framework's plugin/extension contract, do NOT report it as a SOLID violation. Examples: Moodle's `global $DB` inside `*_add_instance`/`*_update_instance`/`*_delete_instance` callbacks and the `*_supports()` feature-match expression; WordPress `add_action`/`add_filter` hooks; Rails lifecycle callbacks; Django signals. At most, note it once as "framework convention" so the orchestrator can filter it. Only report smells independent of what the framework forces.
 
 ---
 
@@ -51,7 +50,7 @@ Idiomatic tells per principle:
 
 Also: is client-side state ownership (local state / hook / server cache) legible from the code alone?
 
-**Verification rule**: Before claiming a concern is not separated, explicitly state what IS already in a separate file or hook. Only report an SRP violation if the unseparated logic is actually present in the cited file — not merely absent from a dedicated module.
+**Verification**: Before claiming a concern is not separated, explicitly state what IS already in a separate file or hook. Only report an SRP violation if the unseparated logic is actually present in the cited file — not merely absent from a dedicated module.
 
 ---
 
@@ -65,9 +64,9 @@ Answer with evidence: "If an agent added a new entity tomorrow (routes, service,
 - **Naming truthfulness** — do filenames and class names match their actual contents?
 - **Convergence vs. divergence** — how many variants exist per concern? Which dominates by count?
 - **Stale artifacts** — files or docs describing something other than the current codebase.
-- **Doc truthfulness** — compare `README.md`, `AGENTS.md` against reality. Specifically check if documented absolute reference directories, environment configurations, or integration paths (e.g. `references/...`) actually exist in the checkout.
-- **Hardcoded environments** — look for hardcoded absolute paths to physical directories outside of the active workspace, or system/user-specific layout assumptions that break environmental portability for a fresh agent clone.
-- **State consistency** — check if persistent state expectations (e.g., player memory or dialog state overlays in games/cli sessions) are silently discarded during save/serialize methods while other engine loops implicitly expect them to remain intact.
+- **Doc truthfulness** — compare `README.md`, `AGENTS.md` against reality. Check if documented absolute reference directories, environment configurations, or integration paths (e.g. `references/...`) actually exist in the checkout.
+- **Hardcoded environments** — absolute paths to physical directories outside the active workspace, or system/user-specific layout assumptions that break portability for a fresh agent clone.
+- **State consistency** — persistent state expectations silently discarded during save/serialize while other engine loops implicitly expect them intact.
 - **Recent drift** — skim `git log --oneline -15`; has recent work diverged without doc updates?
 
 Do not label anything "canonical" unless the code has clearly converged on it.
@@ -82,13 +81,14 @@ Do not label anything "canonical" unless the code has clearly converged on it.
 
 Goal: find anything no longer actively used by the running application. Prioritize evidence over suspicion — only report what you can cite.
 
-### Declared load-bearing files (check FIRST)
-Before flagging anything orphaned, read the project's own docs for files declared load-bearing: the README's repository-layout table, any "Guardrails for agents" / "do not delete" / "looks unused but required" section, `AGENTS.md`, and nested topic docs under `docs/` (search `docs/` for the module or filename before concluding it is unused — offline CLI tools, schema generators, and verification utilities packaged under an app directory are often declared in a subdirectory `README.md` rather than the root README). Files listed there are not orphaned even when no import site exists — they may be build inputs, dev-only code stripped from production, SEO/discovery keys, or workflow tooling. Do NOT flag them. DO note when the doc's claim no longer matches reality (a declared file is gone, or a declared purpose is stale) — that is a doc-truthfulness finding, not an orphan finding.
+### Load-bearing files (check FIRST)
+
+Before flagging anything orphaned, read the project's own docs for files declared load-bearing: the README's repository-layout table, any "Guardrails for agents" / "do not delete" / "looks unused but required" section, `AGENTS.md`, and nested topic docs under `docs/` (search `docs/` for the module or filename before concluding it is unused — offline CLI tools, schema generators, and verification utilities packaged under an app directory are often declared in a subdirectory `README.md` rather than the root README). Files listed there are NOT orphaned even when no import site exists — they may be build inputs, dev-only code stripped from production, SEO/discovery keys, or workflow tooling. DO note when the doc's claim no longer matches reality (a declared file is gone, or a declared purpose is stale) — that is a doc-truthfulness finding, not an orphan finding.
 
 ### Routes
 - List all backend route definitions (`file:line`).
-- For each, search the API client layer (path from stack discovery) for a corresponding call. If no call exists anywhere in the frontend or API client source, flag as potentially orphaned.
-- **Exceptions**: routes that are clearly infrastructure (health checks, metrics, webhooks called by third parties) are not orphaned — note them but do not flag as issues.
+- For each, search the API client layer (path from stack discovery) for a corresponding call. If no call exists anywhere in frontend or API client source, flag as potentially orphaned.
+- **Exceptions**: infrastructure routes (health checks, metrics, webhooks called by third parties) are not orphaned — note them but do not flag.
 
 ### Dead code
 - Exported functions, classes, or modules with no import sites anywhere in the project (grep/glob the full source tree).
@@ -99,8 +99,8 @@ Before flagging anything orphaned, read the project's own docs for files declare
 Code should be self-descriptive; a comment earns its place only when it adds information the code cannot express.
 - Flag comments that restate the code: line-by-line narration, echoes of an obvious name or type, section banners that add nothing, or the same explanation repeated at several call sites.
 - Report the comment and the code it duplicates with `file:line`, and state the concrete consequence (the comment can go stale without any check, or its density hides the logic).
-- Do NOT flag comments that explain why — non-obvious constraints, workarounds, upstream bug links, ordering requirements, framework requirements, deprecation warnings, or docstrings the language or framework requires. License headers, shebangs, and linter/type pragmas are never findings.
-- A long comment that documents an algorithm or invariant is not noise; judge by whether it adds information, not by length alone.
+- Do NOT flag comments that explain *why* — non-obvious constraints, workarounds, upstream bug links, ordering requirements, framework requirements, deprecation warnings, or docstrings the language or framework requires. License headers, shebangs, and linter/type pragmas are never findings.
+- A long comment that documents an algorithm or invariant is not noise; judge by information added, not length alone.
 
 ### Orphaned files
 - Source files not imported or required by any other file and not an entry point.
@@ -128,14 +128,14 @@ Before flagging anything as orphaned, do a second-pass grep across the full sour
 
 **Context to pass**: test roots, test framework and runner, and the source roots those tests cover, from stack discovery.
 
-This lens reviews the tests as code. It is selectable on its own and alongside the server or interface lenses, and it requires neither.
+This lens reviews the tests as code. It is selectable on its own and alongside the server or interface lenses, and requires neither.
 
 Goal, in priority order:
 
 1. **Tests that cannot fail** — no assertion, an assertion on the test's own setup, a truth that holds for any implementation (`is not None`, `isinstance`, `len(x) >= 0`), a blanket `try`/`except: pass`, asserting a collaborator was called instead of the behavior the caller depends on, or a body that would still pass with the subject deleted. For each, name the edit that would break the behavior and confirm the test would still pass.
 2. **Unnecessary backward-compatibility tests** — tests pinning a legacy path, format, or version that production code can no longer reach and that no supported consumer still uses. Check public surface, external consumers, reachability, and any stated compatibility promise before flagging; a published API, migration guarantee, wire format, or plugin contract is intentional and is not a finding.
-3. **Test-file sprawl** — many files holding one or two tests each, one behavior area fragmented by operation, or a tree mirroring every source file one-to-one. The target is one file per module or cohesive behavior area, grouped sections, and shared fixtures. Do not flag splits the runner requires, platform-specific suites, or one-file-per-command CLI layouts.
+3. **Test-file sprawl** — many files holding one or two tests each, one behavior area fragmented by operation, or a tree mirroring every source file one-to-one. Target: one file per module or cohesive behavior area, grouped sections, shared fixtures. Do not flag splits the runner requires, platform-specific suites, or one-file-per-command CLI layouts.
 
-Read [tests.md](tests.md) for the practice standard, complete tell lists, the verification rule for each category, and the rules to follow when an authorized change edits tests.
+Read [tests.md](tests.md) for the practice standard, complete tell lists, verification rules, and rules to follow when an authorized change edits tests.
 
 Do not report coverage gaps as findings, do not impose a coverage target, and do not flag shapes the test framework mandates. Orphaned tests belong to Agent 4. Return observations only — `file:line`, no prescriptions.

@@ -1,6 +1,6 @@
 # Embedded skill evaluations
 
-These assets ship with the skill for maintainers to evaluate behavior. They are not part of normal review context and should not be loaded or executed for every invocation. No API key or third-party package is needed to validate the assets. Behavioral runs use your chosen agent host and may consume tokens.
+Eval assets for maintainers to validate behavior. Not part of normal review context — do not load or execute for every invocation. No API key or third-party package is needed to validate the assets. Behavioral runs use your chosen agent host and may consume tokens.
 
 ## Asset check
 

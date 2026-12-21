@@ -1,10 +1,10 @@
 # Applying the profile
 
-The workshop builds the profile; this file is how the profile gets used. The profile at `~/.voice-workshop/profile.md` is the user's voice, and any copy the agent writes for that user should follow it.
+The workshop builds the profile; this file is how it gets used. The profile at `~/.voice-workshop/profile.md` is the user's voice, and any copy the agent writes for that user should follow it.
 
 ## The preflight
 
-Before generating or editing user-facing copy — a page, a post, an email, an ad, a headline — read the profile and apply it:
+Before generating or editing user-facing copy — page, post, email, ad, headline — read the profile and apply it:
 
 1. Read `~/.voice-workshop/profile.md`. If it does not exist, write normally and offer to build one with the workshop.
 2. Apply its **Rules**, **Prefer**, **Avoid**, and **Patterns** to the draft. These are the user's decisions; treat them as requirements, not suggestions.
@@ -25,12 +25,12 @@ This is what keeps the profile growing: every draft that gets corrected makes th
 
 ## Setting it up: always-on or skills-only
 
-The preflight only fires if the agent is told to run it, and there are two levels. They trade off differently, so when the user asks the skill to apply their voice, ask which they want and explain the trade-off before wiring anything.
+The preflight fires only if the agent is told to run it, and there are two levels. They trade off differently, so when the user asks the skill to apply their voice, ask which they want and explain the trade-off before wiring anything.
 
 **Always-on** — a standing instruction in the agent's context, so the profile is checked for *every* writing request, including one-off copy typed in chat ("draft a LinkedIn post").
 
 - Pros: catches everything; the voice stays consistent even outside the named content skills.
-- Cons: occupies a little of the agent's context in every session, including sessions with nothing to do with writing.
+- Cons: occupies a little context in every session, including sessions with nothing to do with writing.
 
 **Skills-only** — the check lives inside the content skills (blog, landing page, email, ads).
 

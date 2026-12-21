@@ -1,6 +1,6 @@
 # Voice profile format
 
-The profile is the durable output of this skill. It is a plain markdown file the user owns, at `~/.voice-workshop/profile.md` unless another path was chosen. It grows as the user makes decisions, and it is meant to be read back into future writing.
+The profile is the durable output of this skill. A plain markdown file the user owns, at `~/.voice-workshop/profile.md` unless another path was chosen. It grows with decisions and is read back into future writing.
 
 ## Structure
 

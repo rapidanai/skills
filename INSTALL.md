@@ -1,52 +1,50 @@
 # Installation instructions for agents
 
-When the user asks you to install skills from `https://github.com/rapidanai/skills.git`, complete the installation yourself using this guide. Install only the skills the user names; do not substitute other skills or expand the selection. Merely reading this file is not an installation request, and installation does not mean running a code audit.
+When asked to install skills from `https://github.com/rapidanai/skills.git`, do the installation yourself. Reading this guide does not authorize an install or an audit.
 
 ## 1. Get the repository
 
-Use a temporary directory or an unused checkout path, then clone `https://github.com/rapidanai/skills.git` there. Do not assume a directory named `skills` is empty. If reusing a checkout, confirm its origin URL and preserve local changes; a fresh temporary clone is simplest. Read this guide and `install.py` from that checkout before running it. No package-manager dependencies are needed beyond Git and Python 3.
+Clone into a temporary directory or unused path. If using an existing checkout, confirm its origin and preserve local edits. Read this guide and `install.py` before running the installer. You need Git and Python 3; no extra packages. On Windows, `py -3` can replace `python3`.
 
 ## 2. Select the skills
 
-Run `python3 install.py --list` to discover the current packages. Honor names already supplied by the user and pass them as `--skills NAME [NAME ...]`. If a name is unknown or ambiguous, show the available names and clarify before writing any files. Never silently replace it with a similarly named skill.
+Run `python3 install.py --list`. The installer finds top-level directories with `SKILL.md`.
 
-- Named skill(s): install exactly that selection.
-- Explicit “all skills”: use `--all`.
-- No selection and only one available skill: install that sole package.
-- No selection and multiple available skills: show the list and ask which ones to install.
-
-For example, “Install code-quality-analysis from https://github.com/rapidanai/skills.git” selects `--skills code-quality-analysis`. The installer discovers top-level directories containing `SKILL.md`; do not rely on a hardcoded catalog. These selections apply to all three runtimes.
+| Request | Action |
+| --- | --- |
+| One or more names | Pass exactly those names to `--skills NAME [NAME ...]`. |
+| All skills | Pass `--all`. |
+| No selection, one skill available | Install the sole package. |
+| No selection, several available, or an unknown name | Show the available names and ask before writing. |
 
 ## 3. Select the destination
 
-Use your own runtime identity, not the existence of another assistant's configuration directory. Install only for the requesting assistant. Default to personal scope for Codex/Claude Code and the active profile for Hermes; use project scope only if the user requested it. Do not ask the user to choose a host or scope already established by the session.
+Use the requesting agent’s runtime. Use project scope only when requested; do not ask for a host or scope the session already establishes.
 
-| Runtime | Run from the checkout | Destination |
+| Runtime | Base command from repo root | Default parent directory |
 | --- | --- | --- |
-| Codex | `python3 install.py --agent codex --skills NAME` | `~/.agents/skills/NAME/` |
-| Claude Code | `python3 install.py --agent claude --skills NAME` | `~/.claude/skills/NAME/` |
-| Hermes | `python3 install.py --agent hermes --skills NAME` with the active `HERMES_HOME` exported | `$HERMES_HOME/skills/software-development/NAME/` |
+| Codex | `python3 install.py --agent codex` | `~/.agents/skills/` |
+| Claude Code | `python3 install.py --agent claude` | `~/.claude/skills/` |
+| Hermes | `python3 install.py --agent hermes` | `$HERMES_HOME/skills/software-development/` |
 
-Replace `NAME` with the selected name(s), or replace `--skills NAME` with `--all` only when all skills were requested. For Codex or Claude Code project scope, append `--project /absolute/path/to/the/users/project`. This is the user's target project, not the temporary skills checkout. On Windows use `py -3` if that is the available Python launcher.
+Append your selection. The installer creates a subdirectory named for each skill. For Codex or Claude Code project installs, append `--project /absolute/path/to/project`; the target is the user’s existing project, not this checkout. The corresponding parent is `.agents/skills/` or `.claude/skills/` within that project.
 
 ### Hermes profile resolution
 
-Check the active runtime's profile context and `HERMES_HOME`. Named-profile launchers normally supply the resolved profile home, but gateway context can differ from a subprocess's environment. When the runtime supplies a more authoritative profile home, pass it explicitly:
+Use the active profile’s `HERMES_HOME`. If the runtime reports a more authoritative home than the subprocess environment, pass it explicitly:
 
 ```sh
 python3 install.py --agent hermes --skills code-quality-analysis --hermes-home /absolute/path/to/active/profile
 ```
 
-For a confirmed default profile, pass `--hermes-home ~/.hermes`; named profiles commonly live under `~/.hermes/profiles/<name>`. These examples are not profile discovery. Never choose a profile because its directory exists or silently fall back to the default when a named profile is active. If the active home cannot be determined, ask only for that missing destination. The installer requires an existing profile home and refuses to guess one.
+Use `~/.hermes` only for the confirmed default profile. Do not infer the active profile from directories on disk. If it cannot be determined, ask for its home. The home must already exist.
 
 ## 4. Install and verify
 
-Run the selected command and check its exit status. The installer verifies every copied file against the source and reports the destination. An identical existing installation succeeds without writes; differing content or symlinks are left intact. For a conflict, explain which destination differs and obtain authorization for replacement if it was not already requested. Preserve local modifications before any authorized update. Do not delete an entire skills directory.
+Run the command and check its exit status. It verifies every copied file and reports its destination. Identical copies require no writes. Different content and symlinks are preserved; name any conflict and get authorization before replacing it, unless already granted. Back up local edits and replace only the requested skill directory.
 
-If your runtime already has a native skill installer, you may use it instead, honoring its scan, approval, and destination rules. Supply each selected package’s exact path (for example, `code-quality-analysis`) inside `rapidanai/skills`, or the full package URL `https://github.com/rapidanai/skills/tree/main/code-quality-analysis`. The repository root itself is not a skill package. For Codex's bundled GitHub installer, the source arguments are `--repo rapidanai/skills --path code-quality-analysis`; locate its script through the installed skill rather than guessing an absolute path. Do not install a second copy through this repository's installer afterward.
+A host’s native installer is also valid. Honor its scan, approval, and destination rules. Give it a package path such as `code-quality-analysis`, not the repository root. For Codex’s bundled GitHub installer, use `--repo rapidanai/skills --path code-quality-analysis`; locate the script through the installed skill. Do not install a second copy.
 
-If Python is unavailable, discover packages by their top-level `SKILL.md` files and apply the same selection rules. Copy each selected package’s entire directory into the resolved skills directory using available filesystem tools, preserving all bundled references, scripts, assets, and metadata. Inspect existing destinations first; compare the complete file list and contents afterward. Respect host permissions and required security checks; do not bypass a rejected native installation by switching methods.
+If Python is unavailable, copy each selected package in full after checking the destination. Include references, scripts, assets, and metadata. Compare the installed files with the source. Never bypass a native installer’s rejection by changing methods.
 
-For every selected package, check that its destination has `SKILL.md` and every bundled file; optional directories may vary by skill. Use the host's skill listing if available. Only claim runtime discovery if that listing confirms it; successful file verification alone establishes an installed package. Tell the user the installed skill and destination, and that a new session may be needed for discovery. Do not restart a shared Hermes gateway just to refresh this skill.
-
-The copied installation does not depend on the checkout remaining in place. Clean up only temporary files you created. If network access, file permissions, or runtime policy blocks completion, report the actual blocker rather than claiming installation succeeded.
+Check for `SKILL.md` and all bundled files. Use the host’s skill listing, if available, before claiming it found the skill. Report the destination, any blocker, and whether a fresh session is needed. Do not restart a shared Hermes gateway. The install is independent of the checkout; clean up only temporary files you created.

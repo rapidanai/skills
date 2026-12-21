@@ -1,6 +1,6 @@
 # Stack Discovery Format
 
-Discover the project's shape from actual files. Use the current [freshness rules](#freshness-rules) before rereading manifests or commands. Keep discovery findings in working context; write `docs/code-quality/stack-discovery.md` only when authorized.
+Discover the project's shape from actual files. Use the [freshness rules](#freshness-rules) before rereading manifests or commands. Keep findings in working context; write `docs/code-quality/stack-discovery.md` only when authorized.
 
 ## What to discover
 
@@ -10,7 +10,7 @@ Record: primary language(s), framework(s), version(s) where visible.
 
 ### Source layout
 - **Backend root**: directory containing server-side entry points and modules (look for `src/`, `app/`, `server/`, `api/`, or a framework-specific convention).
-- **Frontend root**: directory containing client-side source files, if present (look for `src/`, `client/`, `web/`, `frontend/`).
+- **Frontend root**: client-side source directory, if present (look for `src/`, `client/`, `web/`, `frontend/`).
 - **Test root(s)**: directories containing test files (look for `tests/`, `test/`, `__tests__/`, `spec/`).
 - **Asset directories**: static files, public assets (look for `public/`, `static/`, `assets/`).
 - **Migration directories**: database migration files, if present.
@@ -21,14 +21,14 @@ List all candidate commands. Flag any that are ambiguous (multiple test runners,
 
 ### Code style & lint
 Detect from: `phpcs.xml` / `phpcs.xml.dist`, `phpstan.neon`, `.eslintrc*` / `eslint.config.*`, `ruff.toml`, `pyproject.toml` `[tool.ruff]`, `clippy.toml`, `.pre-commit-config.yaml`, and framework checkers (e.g. Moodle `local_codechecker`).
-Record the exact command to run a style check (e.g. `phpcs`, `vendor/bin/phpcs`, `ruff check .`, `eslint .`, or the framework's admin UI code-checker).
+Record the exact command for a style check (e.g. `phpcs`, `vendor/bin/phpcs`, `ruff check .`, `eslint .`, or the framework's admin UI code-checker).
 
 ### API client convention
 Where frontend-to-backend calls are defined: look for `api/`, `services/`, `lib/api`, `hooks/use*Query`, tRPC routers, OpenAPI generated clients, etc.
-Record the directory path and the pattern used (fetch wrapper, axios, RTK Query, SWR, tRPC, GraphQL client, etc.).
+Record the directory path and pattern (fetch wrapper, axios, RTK Query, SWR, tRPC, GraphQL client, etc.).
 
 ### Key config files
-List files that define the project's shape and expectations for agents:
+List files defining the project's shape and expectations for agents:
 `AGENTS.md`, `README.md`, `docker-compose.yml`, `.env.example`, `.tool-versions`, `.nvmrc`.
 
 ## Output file format
@@ -77,7 +77,7 @@ Use this structure in working context or, when authorized, in `docs/code-quality
 
 ## Freshness rules
 
-1. **Cheap check first.** Verify that relevant recorded roots still exist and that the baseline identifies a valid commit and the input paths for the recorded fields. From the repository root, compare that commit with the current tree (for example, `git diff --name-status --find-renames <revision> --` and `git ls-files --others --exclude-standard`). This sees committed changes since the baseline and current staged, unstaged, and untracked additions. Include both sides of renames.
-2. **Invalidate affected fields, not the whole map.** Changes to recorded inputs or newly added manifests, lockfiles, build/test/lint/CI configuration, project instructions, and source, test, or asset layout can invalidate the relevant fields. When a config changed, reread it and what it points to. Modifying implementation inside existing roots does not by itself invalidate stack discovery. If relevant inputs and layout are unchanged, reuse the recorded roots and commands without reopening their sources for discovery. Read current files as needed for findings regardless of cache status.
-3. **Fall back to verification.** With no usable cache, missing metadata, an unavailable commit, inputs not covered by the comparison (such as ignored config), or an inconclusive check, verify relevant fields directly. An old verification date is not a substitute for a comparison. Respect strict path scope even when it prevents validating discovery.
-4. **Persist only when authorized.** After discovery or a change to the map, record the verified commit and exact input paths only if the relevant on-disk inputs and layout match that commit. Otherwise mark the revision unavailable. Record removed roots as `REMOVED` when useful to explain drift. For a cache hit or a read-only review, leave the file and date unchanged.
+1. **Cheap check first.** Verify that relevant recorded roots still exist and that the baseline identifies a valid commit and the input paths for recorded fields. From the repository root, compare that commit with the current tree (`git diff --name-status --find-renames <revision> --` and `git ls-files --others --exclude-standard`). This captures committed changes since baseline and current staged, unstaged, and untracked additions. Include both sides of renames.
+2. **Invalidate affected fields, not the whole map.** Changes to recorded inputs or newly added manifests, lockfiles, build/test/lint/CI configuration, project instructions, and source, test, or asset layout can invalidate relevant fields. When a config changed, reread it and what it points to. Modifying implementation inside existing roots does not by itself invalidate stack discovery. If relevant inputs and layout are unchanged, reuse recorded roots and commands without reopening sources. Read current files as needed for findings regardless of cache status.
+3. **Fall back to verification.** With no usable cache, missing metadata, an unavailable commit, inputs not covered by comparison (such as ignored config), or an inconclusive check, verify relevant fields directly. An old verification date is not a substitute for comparison. Respect strict path scope even when it prevents validating discovery.
+4. **Persist only when authorized.** After discovery or a change to the map, record the verified commit and exact input paths only if relevant on-disk inputs and layout match that commit. Otherwise mark the revision unavailable. Record removed roots as `REMOVED` when useful to explain drift. For a cache hit or read-only review, leave the file and date unchanged.
