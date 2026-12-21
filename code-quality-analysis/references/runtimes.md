@@ -10,7 +10,7 @@ Use the host's exposed tool schemas rather than assuming tool names or parameter
 
 On Hermes, `clarify` caps `choices` at 4 items per question and auto-appends an `Other` free-text row. Because the 5-lens Focus question plus `Explain this` exceeds 4 choices, bundle the common presets into 3 choices plus `Explain this` (for example: all applicable lenses, backend + frontend + test suite, test suite only, Explain this) and note in the question prompt that `Other` accepts any custom lens mix or path scope.
 
-Treat delegation as an optimization. Without it, perform the selected lenses as separate passes in the current session. A failed delegation does not require installing tools or changing configuration: finish that lens sequentially and disclose the limitation.
+Run narrow or small reviews in the current session. Treat delegation as an optimization for broad, multi-lens audits. When delegation is unavailable, disallowed, or fails, finish the selected passes locally and disclose any actual coverage limitation; do not install tools or change configuration.
 
 Pass the full lens brief and discovered context to each delegate; do not assume it inherits the conversation or working directory. Use the current delegation schema for roles, context, and working-directory fields. Ask for read-only analysis and no further delegation. Keep model selection as configured unless the user authorizes a change.
 

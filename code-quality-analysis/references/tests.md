@@ -36,9 +36,7 @@ Tells, all citable at `file:line`:
 - A test that reimplements the production logic and compares the two — it passes when both are wrong together.
 - A test that still passes when the subject function's body is deleted.
 
-**Verification**: state the specific edit that would break the behavior, then confirm the test would still pass. Write that sentence into the finding; "weak assertion" alone is not evidence. Cite the assertion line, not the file name.
-
-Do not stretch this category to mean "there is no test for X". Missing coverage is a different claim and is out of scope unless requested.
+**Verification**: Identify the behavior the test actually claims to guard. State a specific edit that breaks **that** behavior and confirm the test would still pass. Cite the assertion line, not the filename, and distinguish a source-based demonstration from a probe you ran. A test named and written to check a display label can fail when that label breaks; an unrelated price change leaving it green does not make it weak. Missing checks for other behaviors are coverage gaps, out of scope unless requested.
 
 ## 2. Backward-compatibility tests that no longer earn their keep
 
@@ -79,9 +77,9 @@ Tells:
 
 **Preferred shape** — state it as the target, never as a hard rule: one file per module or per cohesive behavior area, grouped inside the file (`describe`/`context`, classes, or clearly named sections), shared fixtures and helpers extracted rather than duplicated. The test tree should be no deeper than the source tree it covers.
 
-**Do not flag**: a split the runner requires for isolation or fixture scope, platform-specific suites, one-file-per-command layouts for CLI integration tests, test files explicitly enumerated by name in `package.json` scripts, `Makefile`, or CI configs (check those scripts before proposing consolidation — merging listed files breaks targeted check commands), or an intentionally large area that is already organized by concern. A file earns its existence when it has its own setup, its own runtime cost, or its own reason to change. If it has none of those, the finding is that it should be folded into its sibling.
+**Do not flag**: a split the runner requires for isolation or fixture scope, platform-specific suites, one-file-per-command layouts for CLI integration tests, or an intentionally large area already organized by concern. Check if `package.json` scripts, `Makefile`, or CI configs explicitly target particular files; a split that supports distinct checks can be intentional. A file earns its existence when it has its own setup, its own runtime cost, or its own reason to change.
 
-**Consolidation is a plan item, not a report demand.** Never propose a suite-wide reorganization; propose folding the files in the area under review.
+**Verification**: Cite the tests for the same behavior across the relevant files, indicate how many places a maintainer must inspect or update, and check runner, isolation, and setup boundaries. Rank the issue only when the split has a concrete navigation or maintenance cost; a small test file alone is not evidence. This is structural evidence, not a claim that any test passes under a behavior change. Proposed consolidation belongs in a requested plan and stays within the affected behavior area.
 
 ## What this lens does not do
 

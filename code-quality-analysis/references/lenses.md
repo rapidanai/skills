@@ -1,8 +1,8 @@
 # Analysis Lenses
 
-Before launching subagents, read `docs/code-quality/stack-discovery.md` and extract the backend root, frontend root, test roots, asset directories, migration directories, API client path, and test commands — plus the test framework and runner when the test lens is selected. For a read-only audit, use the discovery retained in working context. If neither is available, return to stack discovery. Skip any agent whose primary path is recorded as "not present" — with one exception: a static/SPA repo with no backend root still has server-side code in build/ops tooling (`scripts/`, `bin/`, `tools/`) and any auxiliary servers (webhook handlers, small Node/Python services). Run Agent 1 against those instead of skipping it; record the tooling dirs as the backend-root substitute in stack discovery.
+Use the stack discovery result (working context or a validated cache) to identify the roots and commands relevant to the selected lenses. If there is no relevant path, skip that lens and report why; a selected test lens with no test root records that no suite was found. A static/SPA repository with no backend root may still have build/ops tooling (`scripts/`, `bin/`, `tools/`) or auxiliary servers (webhook handlers, small Node/Python services). When the backend lens is selected, use those paths if present and record the substitution in discovery.
 
-Run the selected lenses below, using up to five independent read-only subagents when available and permitted — one per selected lens — or sequential passes in the current session. The test lens is independent of the server and interface lenses: a request for either, or both, can also select it. Pass each agent its relevant paths, the project root, and the instruction to return only `file:line` observations (no prescriptions). Ask subagents not to delegate further; use the host’s available tool schema.
+Run one-path or one-lens reviews and small checkouts locally. For a broad multi-lens audit where independent work merits parallelism, use the [dispatch rule](../SKILL.md#2-analyze) and pass each delegate only its lens brief and relevant discovery context. The test-suite lens is selectable independently of either SOLID lens.
 
 ---
 
@@ -109,8 +109,7 @@ Code should be self-descriptive; a comment earns its place only when it adds inf
 
 ### Orphaned tests
 - Test files whose subject module has been deleted or renamed (file no longer at the imported path).
-- Test helpers or fixtures imported by no test file.
-- Tests that pass vacuously: empty test body, `skip` with no resolution date, assertions that can never fail.
+- Test helpers or fixtures with no import, automatic registration, or runner-discovery path. Weak or vacuous assertions in reachable tests belong to the test-suite lens.
 
 ### Orphaned assets
 - Static files (images, fonts, icons, CSS) not referenced in any source file or template.

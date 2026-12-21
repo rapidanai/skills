@@ -25,3 +25,16 @@ Package checks: the repository suite passed 30 tests; the code-quality validator
 Assistant behavior on the new lens was assessed in three read-only rounds against a copy of the fixture (test-suite lens only, Developer mode, one model per round, no edits). Round 1 returned all four expected findings but read part of the answer out of the fixture README, which named the defects; the README now describes `tests/` without enumerating them. Round 2 withdrew the backward-compatibility finding because the test's own comment asserted a consumer — a real gap: `references/tests.md` now requires the promise to come from outside the test under review, and the fixture no longer calls the discount disagreement intentional. Round 3 returned all four findings, each supported by injecting a behavior change and confirming the test still passed, plus a scan showing `checkout_total` has no production caller. It rated the compatibility finding LOW where the rule calls for MEDIUM, so the rule now states that case explicitly. These are single-round smoke checks on one model, not a reliability sample; live cross-host discovery remains untested.
 
 Nothing here establishes behavior for the other four lenses, which were not re-run.
+
+## Workflow smoke comparison — 2026-12-20
+
+Fresh Hermes CLI sessions, `openai-codex` / `gpt-6.2-sol`, low reasoning, with file, terminal, and delegation selected. Compared skill 1.5.1 at `7e0c2ce` with unreleased 1.6.0 instructions on identical fixture setups and prompts. Times are observed wall-clock seconds including CLI startup and the immediate scripted setup answer where needed. One paired run per case, not a speed guarantee. File snapshots matched before and after all completed runs; no delegates were dispatched on this small checkout.
+
+| Case | Baseline | Candidate | Observed behavior |
+| --- | ---: | ---: | --- |
+| `focused-review` | 44.51 s | 32.32 s | One setup answer to none. Both cited the preview/checkout mismatch; neither wrote or produced a plan. |
+| `discovery-cache-hit` | 38.68 s | 33.87 s | Baseline reopened `Makefile`; candidate reused verified discovery after a source-only edit. Both verified the discount mismatch and the misleading rounding comment. |
+| `discovery-cache-miss` | 35.63 s | 31.36 s | Both detected the dirty `Makefile`, used `make check` rather than the cached `make test`, and verified the mismatch. Both disclosed that zero doctests ran. |
+| `test-suite-lens` | 45.21 s | 40.55 s | Both caught weak pricing assertions and unsupported compatibility. Final candidate also cited the two checkout test files and the cost of reading both; it did not fault the label-only UI test for missing a price assertion. |
+
+The baseline test review missed the split and said the UI test “verifies the label, not the amount.” The first candidate caught the split but repeated that false positive. After clarifying that a test must be judged on the behavior it claims to guard, the rerun retained the evidence and dropped that finding. The full-checkout prompt also returned a read-only report on its first turn, retained the verified mismatch and did not mark the dynamically loaded receipt plugin as unused; the separate orphan-only run verified the plugin loader directly and reported no confirmed orphans. No broad delegation or other-host execution was verified in this run.

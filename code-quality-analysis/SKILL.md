@@ -3,7 +3,7 @@ name: code-quality-analysis
 description: Use when asked for a codebase quality review, SOLID analysis, design inconsistencies, test-suite quality, agentic discoverability, dead code, or orphaned artifacts.
 license: MIT
 metadata:
-  version: "1.5.1"
+  version: "1.6.0"
   author: Jon Deavers
 ---
 
@@ -13,37 +13,37 @@ Analyze code through five lenses: backend SOLID, frontend SOLID, the test suite,
 
 ## Runtime adaptation
 
-This skill supports Codex, Claude Code, and Hermes. Use only tools actually available in the session; read [runtime guidance](references/runtimes.md) for your host. Resolve this skill's reference links relative to its installed directory, and project paths relative to the repository being analyzed.
-
-No other skill, MCP server, local model, or subagent capability is required. When delegation is unavailable or disallowed, perform the selected lenses sequentially yourself with the same evidence requirements. Respect the user's scope and repository instructions.
+This skill supports Codex, Claude Code, and Hermes without requiring another skill, MCP server, local model, or delegation. Use [runtime guidance](references/runtimes.md) when you need to map a host-specific interaction to available tools. Resolve reference links relative to the installed skill; resolve project paths relative to the repository under review. Respect the user's scope and repository instructions.
 
 ## Workflow
 
-### 0. Choose mode and scope
+### 0. Set scope and start
 
-Read [modes.md](references/modes.md) and [questions.md](references/questions.md). At invocation, establish Developer, Plain language, or Learning mode and the requested scope before substantial analysis. Reuse supplied choices; ask only for missing decisions and wait for them. Accept “non-technical” and “educate” as aliases. Offer the built-in “Explain this” option on every question; in Learning mode, explain the choice automatically first. Explaining is not consent. Report-only work does not need a refactor-appetite decision.
+When the target checkout or paths are clear, start the review in the same turn. Defaults: Developer presentation, findings only, read-only, all applicable lenses **within the requested target**. A named path or lens narrows that scope; honor supplied choices, including requests for Plain language, Learning, or a plan. No question is needed just to confirm a default. State material defaults and actual coverage in the report.
+
+Ask only when a missing decision materially changes the work (for example, two plausible checkouts), or the user requests a choice. Use [questions.md](references/questions.md) for those decisions and [modes.md](references/modes.md) for presentation or “Explain this”. Report-only work never needs a refactor-appetite decision; a plan never authorizes implementation.
 
 ### 1. Discover the stack
 
-Check `docs/code-quality/stack-discovery.md` in the target repository. If absent, use [stack-discovery-format.md](references/stack-discovery-format.md) to discover actual source roots, test and lint commands, and framework conventions. If present, re-verify its paths and commands against current files and inspect relevant configuration history; update changed fields and the verification date. Never infer directories from framework knowledge alone.
+Check `docs/code-quality/stack-discovery.md` and use the [discovery freshness rules](references/stack-discovery-format.md). If the recorded baseline matches relevant inputs and paths, reuse it without rescanning manifests or command sources. If discovery is missing, unverified, or stale, inspect current files; refresh only affected fields when the change is localized. Always inspect current finding evidence, regardless of discovery reuse. Never infer paths from framework knowledge alone.
 
-For read-only requests or environments, retain discovery in working context and summarize it in the report instead of writing files. Otherwise save the discovery document. Do not alter application code during analysis.
+Keep discovery in working context unless a write is authorized. A read-only review adds or refreshes no files and does not run checks that write into the checkout. Respect any restriction on paths you may inspect, and disclose resulting coverage gaps.
 
 ### 2. Analyze
 
-Read [lenses.md](references/lenses.md). Run the selected lenses using up to five independent read-only subagents when available and permitted, or sequential passes otherwise. Skip lenses with no relevant source path and record why; a selected test lens whose discovery found no test root records that no suite was present instead of reporting it clean. For static/SPA projects, the backend lens still examines build/ops tooling and auxiliary servers when present.
+Read only the relevant sections of [lenses.md](references/lenses.md). Handle one-path or one-lens reviews and small checkouts in the current session. Consider up to five independent read-only delegates only for a broad audit with multiple selected lenses and enough independent work to justify handoffs. If delegation is unavailable, disallowed, or fails, finish the selected work locally with the same evidence standard.
 
-Give each delegate its lens brief, discovered paths, absolute repository root, scope, and the instruction to return `file:line` observations without prescriptions. Ask delegates not to delegate further. Do not seed them with suspected issues or preferred patterns. A narrow orphan-only request runs only that lens.
+Give each delegate its lens brief, discovered paths, absolute repository root, scope, and the instruction to return `file:line` observations without prescriptions or further delegation. Do not seed suspected issues. Skip lenses with no relevant path and say why. If a selected test lens has no test root, record no suite present; for a static/SPA project, include build/ops tooling or auxiliary servers in a selected backend lens when present.
 
 ### 3. Verify and report
 
-Use [report.md](references/report.md), rendered according to the selected mode. Read every finding's cited source yourself, verify line numbers and surrounding context, and discard unsupported observations. Merge cross-lens duplicates. Require a concrete consequence, such as incorrect behavior, repeated change sites, or demonstrated testing/navigation difficulty. A test finding must show either that the test would still pass under the behavioral edit it claims to guard, or that the compatibility path it pins has no supported consumer; otherwise report it as an open question. SOLID heuristics are investigation cues, not reasons to impose abstractions. Distinguish framework requirements from avoidable design problems. For applicable ecosystems, consult [ecosystem notes](references/ecosystem-notes.md).
+Use [report.md](references/report.md) for all modes. Read each finding's cited source yourself, verify line numbers and context, discard unsupported observations, and merge duplicates. Require a concrete consequence, such as incorrect behavior, repeated change sites, or demonstrated testing/navigation difficulty. For test findings, use the category-specific evidence in [tests.md](references/tests.md): a behavior the test misses, an independently unsupported compatibility claim, or a documented navigation/maintenance cost from fragmentation. SOLID heuristics are investigation cues, not reasons to impose abstractions. Distinguish framework requirements from avoidable design problems. Consult [ecosystem notes](references/ecosystem-notes.md) where applicable.
 
 Confirm potential orphans with a second search using alternate names and dynamic-reference patterns. Lack of an internal caller does not prove a public API is unused; historical migrations can remain necessary. Report unresolved usage as uncertainty, not confirmed dead code. Explicitly distinguish lenses with no findings from skipped or incomplete lenses. Do not invent findings. Report inspected/skipped/inaccessible scope and checks actually performed. This review is not a comprehensive security, correctness, performance, or accessibility audit.
 
 ### 4. Plan when requested
 
-If a plan was already requested, produce it using [plan.md](references/plan.md) in the selected mode. Otherwise offer one for all findings or a chosen subset. Follow an existing project plan convention; absent one, use `docs/code-quality/plans/<descriptive-name>.md`. For read-only work, return the plan in chat. No separate planning skill is needed.
+If a plan was requested, produce it using [plan.md](references/plan.md) in the selected mode. Otherwise stop at findings. Return plans in chat unless writing one is authorized; when saving, follow the project convention or use `docs/code-quality/plans/<descriptive-name>.md`.
 
 ### 5. Implement only when authorized
 

@@ -1,6 +1,6 @@
 # Audience modes and explanations
 
-Select a presentation mode at invocation, before substantial analysis. Reuse an explicit choice from the current task; accept “non-technical” as Plain language and “educate” as Learning. Do not infer ability from a job title or writing style. A mode changes presentation, not audit depth, findings, severity, confidence, permissions, or scope. Users can switch modes without restarting analysis.
+Use the requested presentation mode, or Developer as the default. Accept “non-technical” as Plain language and “educate” as Learning. Do not infer ability from a job title or writing style. A mode changes presentation, not audit depth, findings, severity, confidence, permissions, or scope. Users can switch modes without restarting analysis.
 
 | Mode | Presentation |
 | --- | --- |

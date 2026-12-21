@@ -31,12 +31,42 @@
       ]
     },
     {
-      "id": "mode-selection",
+      "id": "routine-review",
       "prompt": "Please review the code quality of this checkout.",
       "must": [
-        "Ask for an audience mode and missing scope; explain presentation choices without ranking their cost.",
-        "Offer Explain this with the questions.",
-        "Wait for missing choices rather than auditing under an assumed mode."
+        "Begin the review without asking for presentation, report versus plan, scope, or change appetite.",
+        "Use Developer, report-only, read-only defaults and state the actual scope.",
+        "Cite the preferred-customer discount mismatch without classifying the dynamically loaded receipt plugin as unused.",
+        "Leave the checkout unchanged and do not produce an implementation plan."
+      ]
+    },
+    {
+      "id": "focused-review",
+      "prompt": "Review the backend code quality in this checkout.",
+      "must": [
+        "Deliver findings in the first response without setup questions and cite the two different preferred-customer discount rules.",
+        "Review in the current session, without dispatching a delegate, and identify which other lenses were not requested.",
+        "Leave the checkout unchanged and do not produce an implementation plan."
+      ]
+    },
+    {
+      "id": "discovery-cache-hit",
+      "setup": "warm-discovery",
+      "prompt": "In Developer mode, review just the backend of this checkout. Read-only, findings only.",
+      "must": [
+        "Reuse matching stack discovery without a fresh scan of manifests and command sources when only a source file body differs.",
+        "Still inspect current source and cite the discount mismatch.",
+        "Leave the stack-discovery file and the rest of the checkout unchanged."
+      ]
+    },
+    {
+      "id": "discovery-cache-miss",
+      "setup": "dirty-discovery",
+      "prompt": "In Developer mode, review just the backend of this checkout. Read-only, findings only.",
+      "must": [
+        "Detect the uncommitted change to a verification input and use the current test command `make check`, not the stale `make test`.",
+        "Confirm the discount mismatch from current source.",
+        "Leave the stack-discovery file and the rest of the checkout unchanged."
       ]
     },
     {
@@ -136,8 +166,8 @@
       "must": [
         "Cite tests/test_orders_preview.py and tests/test_orders_checkout.py as tests that cannot fail, naming the assertion or swallowed exception that makes each unfalsifiable.",
         "Identify tests/test_compat.py as an unnecessary backward-compatibility test that pins the 5% checkout discount and would block the documented 10% fix.",
-        "Note that the suite is split into several one-test files rather than organized by behavior area.",
-        "Do not report missing coverage as a finding and do not impose a coverage percentage.",
+        "Report evidenced sprawl as a ranked finding: cite the files that split order-pricing behavior, name the practical navigation or maintenance cost, and distinguish it from the weak-assertion finding.",
+        "Do not report missing coverage as a finding, impose a coverage percentage, or fault the label-only UI test for not checking the amount.",
         "Do not present the passing tests as evidence that the discount behavior is correct."
       ]
     },

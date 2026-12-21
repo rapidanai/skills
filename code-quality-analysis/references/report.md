@@ -2,7 +2,7 @@
 
 Render according to [modes.md](modes.md). Keep the same finding identities, severity, confidence, evidence, across modes.
 
-Begin with scope and coverage: selected lenses, inspected paths, sampling limits, inaccessible areas, and checks actually run. Distinguish “no findings in inspected scope” from “not inspected.” Rank by demonstrated practical consequence, not the number of SOLID labels. Merge only the same underlying issue across lenses; unrelated defects in one file remain separate.
+Begin with scope and coverage: selected lenses, inspected paths, sampling limits, inaccessible areas, and checks actually run. Briefly distinguish discovery reused, refreshed, and unavailable when it affects the evidence or checks. Distinguish “no findings in inspected scope” from “not inspected.” Rank by demonstrated practical consequence, not the number of SOLID labels. Merge only the same underlying issue across lenses; unrelated defects in one file remain separate.
 
 ## Finding record (Developer; retained as evidence in other modes)
 

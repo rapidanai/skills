@@ -1,6 +1,6 @@
 # Stack Discovery Format
 
-Discover the project's shape by reading actual files in the repo. Write the result to `docs/code-quality/stack-discovery.md`, creating `docs/code-quality/` if it does not exist. For read-only work, retain the same structure in working context without writing files.
+Discover the project's shape from actual files. Use the current [freshness rules](#freshness-rules) before rereading manifests or commands. Keep discovery findings in working context; write `docs/code-quality/stack-discovery.md` only when authorized.
 
 ## What to discover
 
@@ -33,7 +33,7 @@ List files that define the project's shape and expectations for agents:
 
 ## Output file format
 
-Write `docs/code-quality/stack-discovery.md` with this structure:
+Use this structure in working context or, when authorized, in `docs/code-quality/stack-discovery.md`:
 
 ```markdown
 # Stack Discovery
@@ -67,16 +67,17 @@ Write `docs/code-quality/stack-discovery.md` with this structure:
 - `docker-compose.yml` — present / not present
 - `.env.example` — present / not present
 
+## Discovery baseline
+- Revision: `<Git commit verified, or unavailable>`
+- Inputs: `<repo-relative paths used to derive roots, conventions, and commands>`
+
 ## Last verified
 <ISO date, e.g. 2026-06-29>
 ```
 
-## Re-verify rules
+## Freshness rules
 
-When the file already exists, check each field:
-1. Do the recorded source paths still exist as directories on disk?
-2. Do the test commands still appear in their source files?
-3. Inspect dated history and changed paths for the discovered config files, for example `git log --since=<last-verified-date> --name-status -- <config-paths>`. Also check working-tree changes. Do not infer changed paths from commit subjects alone.
-
-Update only changed fields. Always refresh `## Last verified`.
-If a previously recorded path no longer exists, note it as `REMOVED` rather than deleting the line — this itself may be a discoverability finding.
+1. **Cheap check first.** Verify that relevant recorded roots still exist and that the baseline identifies a valid commit and the input paths for the recorded fields. From the repository root, compare that commit with the current tree (for example, `git diff --name-status --find-renames <revision> --` and `git ls-files --others --exclude-standard`). This sees committed changes since the baseline and current staged, unstaged, and untracked additions. Include both sides of renames.
+2. **Invalidate affected fields, not the whole map.** Changes to recorded inputs or newly added manifests, lockfiles, build/test/lint/CI configuration, project instructions, and source, test, or asset layout can invalidate the relevant fields. When a config changed, reread it and what it points to. Modifying implementation inside existing roots does not by itself invalidate stack discovery. If relevant inputs and layout are unchanged, reuse the recorded roots and commands without reopening their sources for discovery. Read current files as needed for findings regardless of cache status.
+3. **Fall back to verification.** With no usable cache, missing metadata, an unavailable commit, inputs not covered by the comparison (such as ignored config), or an inconclusive check, verify relevant fields directly. An old verification date is not a substitute for a comparison. Respect strict path scope even when it prevents validating discovery.
+4. **Persist only when authorized.** After discovery or a change to the map, record the verified commit and exact input paths only if the relevant on-disk inputs and layout match that commit. Otherwise mark the revision unavailable. Record removed roots as `REMOVED` when useful to explain drift. For a cache hit or a read-only review, leave the file and date unchanged.
