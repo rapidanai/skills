@@ -95,6 +95,13 @@ Before flagging anything orphaned, read the project's own docs for files declare
 - Commented-out code blocks longer than 5 lines.
 - Feature-flagged code where the flag is hardcoded to off, or the flag name no longer appears in any config or env file.
 
+### Comment noise
+Code should be self-descriptive; a comment earns its place only when it adds information the code cannot express.
+- Flag comments that restate the code: line-by-line narration, echoes of an obvious name or type, section banners that add nothing, or the same explanation repeated at several call sites.
+- Report the comment and the code it duplicates with `file:line`, and state the concrete consequence (the comment can go stale without any check, or its density hides the logic).
+- Do NOT flag comments that explain why — non-obvious constraints, workarounds, upstream bug links, ordering requirements, framework requirements, deprecation warnings, or docstrings the language or framework requires. License headers, shebangs, and linter/type pragmas are never findings.
+- A long comment that documents an algorithm or invariant is not noise; judge by whether it adds information, not by length alone.
+
 ### Orphaned files
 - Source files not imported or required by any other file and not an entry point.
 - Config files referencing paths, commands, or services that no longer exist.

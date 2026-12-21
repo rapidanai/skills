@@ -3,7 +3,7 @@ name: code-quality-analysis
 description: Use when asked for a codebase quality review, SOLID analysis, design inconsistencies, test-suite quality, agentic discoverability, dead code, or orphaned artifacts.
 license: MIT
 metadata:
-  version: "1.5.0"
+  version: "1.5.1"
   author: Jon Deavers
 ---
 
@@ -55,7 +55,7 @@ After an authorized implementation, use [code-metrics.md](references/code-metric
 
 ## Optional integrations
 
-If an existing DESLOP MCP tool answers a narrow question, it may supplement the analysis. Verify its findings against source just like subagent output. Existing local-model delegation may be used when configured and suitable, but do not change global model settings to run this skill. Neither integration is required.
+Existing local-model delegation may be used when configured and suitable, but do not change global model settings to run this skill. It is not required.
 
 ## Embedded evaluations
 
