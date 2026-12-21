@@ -79,7 +79,7 @@ Tells:
 
 **Preferred shape** — state it as the target, never as a hard rule: one file per module or per cohesive behavior area, grouped inside the file (`describe`/`context`, classes, or clearly named sections), shared fixtures and helpers extracted rather than duplicated. The test tree should be no deeper than the source tree it covers.
 
-**Do not flag**: a split the runner requires for isolation or fixture scope, platform-specific suites, one-file-per-command layouts for CLI integration tests, or an intentionally large area that is already organized by concern. A file earns its existence when it has its own setup, its own runtime cost, or its own reason to change. If it has none of those, the finding is that it should be folded into its sibling.
+**Do not flag**: a split the runner requires for isolation or fixture scope, platform-specific suites, one-file-per-command layouts for CLI integration tests, test files explicitly enumerated by name in `package.json` scripts, `Makefile`, or CI configs (check those scripts before proposing consolidation — merging listed files breaks targeted check commands), or an intentionally large area that is already organized by concern. A file earns its existence when it has its own setup, its own runtime cost, or its own reason to change. If it has none of those, the finding is that it should be folded into its sibling.
 
 **Consolidation is a plan item, not a report demand.** Never propose a suite-wide reorganization; propose folding the files in the area under review.
 
