@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security Audit"
+  short_description: "Read-only repository security audit with verified evidence and coverage limits"
+  default_prompt: "Use $security-audit to review this repository."

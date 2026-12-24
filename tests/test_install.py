@@ -194,6 +194,45 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse((dest.parent / 'first-skill').exists())
         self.assertEqual((dest / 'SKILL.md').read_text(), 'local changes')
 
+    def test_security_audit_selected_install_and_conflict_guard(self):
+        listed = subprocess.run(
+            [sys.executable, str(ROOT / 'install.py'), '--list'],
+            text=True, capture_output=True,
+        )
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        names = [line.strip() for line in listed.stdout.splitlines() if line.strip()]
+        self.assertEqual(names.count('security-audit'), 1)
+
+        source = ROOT / 'security-audit'
+        for agent, flag, subdir in [
+            ('codex', '--project', '.agents/skills/security-audit'),
+            ('claude', '--project', '.claude/skills/security-audit'),
+            ('hermes', '--hermes-home', 'skills/software-development/security-audit'),
+        ]:
+            with self.subTest(agent=agent), tempfile.TemporaryDirectory(prefix='sec audit ') as tmp:
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / 'install.py'),
+                     '--agent', agent, flag, tmp, '--skills', 'security-audit'],
+                    text=True, capture_output=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                dest = Path(tmp) / subdir
+                for path in source.rglob('*'):
+                    rel = path.relative_to(source)
+                    target = dest / rel
+                    self.assertEqual(path.is_dir(), target.is_dir(), rel)
+                    if path.is_file():
+                        self.assertEqual(path.read_bytes(), target.read_bytes(), rel)
+
+                (dest / 'SKILL.md').write_text('local edit', encoding='utf-8')
+                conflict = subprocess.run(
+                    [sys.executable, str(ROOT / 'install.py'),
+                     '--agent', agent, flag, tmp, '--skills', 'security-audit'],
+                    text=True, capture_output=True,
+                )
+                self.assertNotEqual(conflict.returncode, 0)
+                self.assertEqual((dest / 'SKILL.md').read_text(encoding='utf-8'), 'local edit')
+
 
 if __name__ == '__main__':
     unittest.main()

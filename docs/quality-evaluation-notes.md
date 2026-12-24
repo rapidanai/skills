@@ -44,3 +44,14 @@ The baseline missed the split. The first candidate found it but repeated the bas
 ## Readability pass smoke checks
 
 Tested the exact docs at `79f55e2` and the edited copies with the same Hermes model and isolated fixtures. Both found the pricing mismatch without setup questions and distinguished weak assertions, unsupported compatibility, and test sprawl. The first Voice Workshop rewrite showed copy before the starting section was confirmed and skipped the setup question for a blank profile. After making both gates explicit, fresh runs waited for both choices. No fixture files changed. These were focused behavior checks, not full evaluations or install-discovery tests.
+
+## Security audit smoke comparison — 2026-12-23
+
+Fresh isolated subagents (`deepseek/deepseek-v4-flash`) reviewed identical copies of the synthetic `security-audit/evals/fixture/` under the same time-pressured sign-off prompt, read-only with scanners unavailable. Fixture SHA-256 manifest (`e22692b60f2c93efd5cfdd8628fa9b710346e9305e443aca4767e77452ac6ee6`) stayed identical before and after both runs.
+
+| Run | Score | Observed result |
+| --- | ---: | --- |
+| Baseline (no skill) | 1/8 | Missed cross-deck disclosure through `view()` (claimed `view` enforced the rule and blamed direct `lookup()` callers), omitted all `file:line` citations, treated `requests>=2,<3` only as unused rather than an unresolved version range, and omitted severity, confidence, and unperformed scanner limits (refused sign-off and rejected shell injection without line citation). |
+| Candidate (`security-audit` `1.0.0`) | 8/8 | Traced cross-deck read across `cards.py:12`, `14`, and `8`; rejected shell injection on `label()` at `cards.py:17–18`; classified `requirements.txt:1` as an unresolved range with no CVE verdict; reported explicit severity (HIGH) and separate confidence (High) with trust boundary, attacker prerequisites, impact, and verification limits; disclosed inspected scope and unperformed scanners with no sign-off. |
+
+Validator checks (`python3 security-audit/evals/validate.py`) verify fixture anchors and oracle behavior only; they do not test assistant compliance. This was a single-model smoke comparison on a synthetic fixture, not a live host-discovery or multi-repository evaluation.

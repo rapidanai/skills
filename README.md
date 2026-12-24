@@ -17,6 +17,7 @@ The agent follows [INSTALL.md](INSTALL.md), installs for its own runtime, and ve
 | Skill | Purpose |
 | --- | --- |
 | [code-quality-analysis](code-quality-analysis/SKILL.md) | Review backend and frontend design, tests, ease of finding code, and potentially unused files. |
+| [security-audit](security-audit/SKILL.md) | Run a read-only repository security review with source-backed findings and explicit coverage limits. |
 | [voice-workshop](voice-workshop/SKILL.md) | Record your writing preferences and apply them to new copy. |
 
 ## Quick install
@@ -44,13 +45,17 @@ Copy the whole skill directory to the appropriate location in [the install guide
 
 ## Use it
 
-| Assistant | Code quality | Voice workshop |
-| --- | --- | --- |
-| Codex | `$code-quality-analysis Review this repository.` | `$voice-workshop docs/home.md` |
-| Claude Code | `/code-quality-analysis Review this repository.` | `/voice-workshop docs/home.md` |
-| Hermes | Ask to use `code-quality-analysis` on the checkout. | `/voice-workshop docs/home.md` |
+| Assistant | Code quality | Security audit | Voice workshop |
+| --- | --- | --- | --- |
+| Codex | `$code-quality-analysis Review this repository.` | `$security-audit Review this repository.` | `$voice-workshop docs/home.md` |
+| Claude Code | `/code-quality-analysis Review this repository.` | `/security-audit Review this repository.` | `/voice-workshop docs/home.md` |
+| Hermes | Ask to use `code-quality-analysis` on the checkout. | Ask to use `security-audit` on the checkout. | `/voice-workshop docs/home.md` |
 
 A clear code review starts read-only and returns findings in Developer mode. Name a path or lens to narrow the scope. Ask for a plan if you want one; plans do not authorize edits. The review verifies citations and explains coverage limits. It is not a comprehensive security, performance, accessibility, or correctness audit.
+
+### Security audit
+
+[security-audit](security-audit/SKILL.md) is the read-only security companion to `code-quality-analysis`. It inspects repository source, configuration, dependencies, and tests, separates verified findings from scanner leads and unresolved questions, and reports explicit coverage limits. It does not probe live services, read ignored credential files, execute untrusted project code, modify the checkout, or issue a security certification. Optional local scanners are leads only and are skipped when unavailable or outside the privacy boundary.
 
 ## Choose a presentation mode
 
@@ -66,10 +71,11 @@ Review one section at a time and record approved lessons in your local voice pro
 
 ## Quality and embedded evaluations
 
-Use the [code-quality](code-quality-analysis/evals/README.md) and [voice workshop](voice-workshop/evals/README.md) scenarios to test assistant behavior. These commands validate the definitions and fixtures; they do not run an assistant.
+Use the [code-quality](code-quality-analysis/evals/README.md), [security-audit](security-audit/evals/README.md), and [voice workshop](voice-workshop/evals/README.md) scenarios to test assistant behavior. These commands validate the definitions and fixtures; they do not run an assistant.
 
 ```sh
 python3 code-quality-analysis/evals/validate.py
+python3 security-audit/evals/validate.py
 python3 voice-workshop/evals/validate.py
 ```
 
@@ -101,7 +107,8 @@ The tests verify installation, protect existing files, and check for private con
 
 ### Unreleased
 
-`code-quality-analysis` `1.6.0` skips setup questions for clear reviews, reuses current stack discovery, reserves delegates for broad audits, and uses separate evidence rules for each test-finding category. See the [smoke checks](docs/quality-evaluation-notes.md).
+- `security-audit` `1.0.0`: read-only repository security audit companion with source-backed findings, optional local scanner privacy rules, and explicit coverage limits. See the [evaluation record](docs/quality-evaluation-notes.md).
+- `code-quality-analysis` `1.6.0` skips setup questions for clear reviews, reuses current stack discovery, reserves delegates for broad audits, and uses separate evidence rules for each test-finding category. See the [smoke checks](docs/quality-evaluation-notes.md).
 
 ## License
 
