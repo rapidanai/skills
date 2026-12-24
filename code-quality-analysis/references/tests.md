@@ -35,7 +35,7 @@ Tells, all citable at `file:line`:
 - A test that reimplements the production logic and compares the two — it passes when both are wrong together.
 - A test that still passes when the subject function's body is deleted.
 
-**Verification**: Identify the behavior the test claims to guard. State a specific edit that breaks **that** behavior and confirm the test would still pass. Cite the assertion line, not the filename, distinguishing a source-based demonstration from a probe you ran. A test named and written to check a display label can fail when that label breaks; an unrelated price change leaving it green does not make it weak. Missing checks for other behaviors are coverage gaps, out of scope unless requested.
+**Verification**: Identify the behavior the test claims to guard. State a specific edit that breaks **that** behavior and confirm the test would still pass. Cite the assertion line, not the filename, distinguishing a source-based demonstration from a probe you ran. For a test claiming a route serves a specific artifact or UI, probe an absent artifact or disabled fallback and check whether it still passes: asserting only that the response is not a different UI also accepts a 404. Verify the claimed status and identifying content together. A test named and written to check a display label can fail when that label breaks; an unrelated price change leaving it green does not make it weak. Missing checks for other behaviors are coverage gaps, out of scope unless requested.
 
 ## 2. Backward-compatibility tests that no longer earn their keep
 

@@ -35,9 +35,9 @@ Send each delegate its lens brief, discovered paths, absolute root, and scope. R
 
 ### 3. Verify and report
 
-Use the [report format](references/report.md) in all modes. Read the cited source, confirm line numbers and practical impact, discard unsupported claims, and merge duplicates. Report actual coverage and checks. Distinguish clean, skipped, and incomplete lenses. Use [category-specific evidence](references/tests.md) for test findings. SOLID is a search aid, not a mandate to add abstractions; check [framework conventions](references/ecosystem-notes.md).
+Use the [report format](references/report.md) in all modes. Read the cited source, confirm line numbers and practical impact, discard unsupported claims, and merge duplicates. For duplicated status or step catalogs, compare UI ordering and labels with the authoritative runtime contract before trusting a passing test; tests can faithfully freeze a wrong sequence. Report actual coverage and checks. Distinguish clean, skipped, and incomplete lenses. Use [category-specific evidence](references/tests.md) for test findings. SOLID is a search aid, not a mandate to add abstractions; check [framework conventions](references/ecosystem-notes.md).
 
-For suspected orphans, search again with alternate names and dynamic-reference patterns. Check external consumers and migration history where relevant. Unresolved usage is an open question, not confirmed dead code. These lenses do not replace a security, correctness, performance, or accessibility audit.
+For suspected orphans, search again with alternate names and dynamic-reference patterns. Check external consumers and migration history where relevant. Unresolved usage is an open question, not confirmed dead code. A short verified findings list is not a cleanliness certificate: disclose sampling limits and material unranked maintenance leads without promoting file size, unused-looking artifacts, or warnings to defects. These lenses do not replace a security, correctness, performance, or accessibility audit.
 
 ### 4. Plan when requested
 
