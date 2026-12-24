@@ -1,26 +1,12 @@
 # Branching and publishing
 
-`main` is what people install. `dev` is where work lands first.
-
-```
-work ──► dev ──► main
-         │        │
-         │        └─ published: this is what `git clone` and `install.py` serve
-         └─ integration: review and CI happen here
-```
+`dev` is the integration branch. `main` is the version people install. Both are public; `dev` may be ahead between releases.
 
 ## The rule
 
-- **Never commit to `main` directly.** Changes reach it only by merging `dev`.
-- **`dev` takes the work.** Commit to `dev`, or open a short-lived branch against it when a change needs review.
-- **Publishing is the `dev` → `main` merge.** Nothing else publishes.
-- **CI must pass before either merge.** The `tests` check runs the installer suite, the publish guard, and both eval validators.
-
-Both branches are public. `dev` is expected to be ahead of `main` between releases; a difference between them is normal, not an error.
+Commit small changes to `dev`, or use a short-lived branch targeting it. Never commit directly to `main`. Publish by merging a `dev` → `main` pull request. CI must pass before either kind of merge. The `tests` check runs the installer suite, private-content guard, and both eval validators.
 
 ## Feature branches
-
-Optional but useful when a change is large enough to want review before it reaches `dev`:
 
 ```sh
 git switch -c voice-workshop/field-lessons dev
@@ -29,42 +15,32 @@ git push origin voice-workshop/field-lessons
 gh pr create --base dev
 ```
 
-Merge that PR into `dev`, then delete the branch. Small changes can go straight to `dev`.
+Delete the feature branch after merging it into `dev`.
 
 ## What protects `main`
 
-A repository ruleset named `main`, enforced for everyone including administrators:
+The `main` ruleset applies to everyone, including admins:
 
-| Rule | Why |
-| --- | --- |
-| Require a pull request before merging | Direct pushes to `main` are rejected, so publishing is always a reviewed merge |
-| Required status check: `tests` | A red suite cannot be merged |
-| Require branches to be up to date | The merge is tested against the current `main`, not a stale base |
-| Require conversation resolution | An open review comment blocks the merge |
-| Merge commits only | Squash and rebase would rewrite `dev`'s history; a merge commit records what shipped |
-| Block force pushes | Rewritten history on a published branch breaks every clone |
-| Block deletion | `main` cannot be removed by accident |
+- Require a pull request, a passing `tests` check, an up-to-date branch, and resolved conversations.
+- Allow merge commits only. Block force pushes and branch deletion.
+- Do not require a review approval: a solo maintainer cannot approve their own PR.
 
-No required approvals: a solo maintainer cannot approve their own pull request, so requiring one would deadlock the repo. Review happens on the PR conversation and in CI.
-
-`dev` carries a lighter ruleset: force pushes and deletion blocked, everything else allowed. It has to stay easy to commit to.
+The `dev` ruleset blocks force pushes and deletion.
 
 ## Accounts
 
-Two GitHub accounts touch this repo:
+- `lucsedirae` has write access for pushes, pull requests, and reviews.
+- `rapidanai` owns the repo. Use it for manual merges and ruleset changes.
 
-- **`lucsedirae`** — personal account, the one used for day-to-day work. It has write access: push branches, open pull requests, review.
-- **`rapidanai`** — the brand account that owns this repository. Merges and ruleset changes happen here, by hand.
-
-That split is deliberate, not a limitation to work around. An agent working in this repo pushes a branch and opens a PR against `dev`; it does not need admin and should not try to become it.
+Agents do not need admin access to push branches and open PRs against `dev`.
 
 ## Applying the rulesets
 
-Requires admin on the repository, so it runs under `rapidanai`.
+Run as `rapidanai`:
 
 ```sh
 gh auth switch            # to rapidanai
 ./scripts/protect-branches.sh
 ```
 
-The script is idempotent: it updates the rulesets by name if they exist and creates them if they do not. To apply by hand, use **Settings → Rules → Rulesets**, and match the table above. Do not add a *Restrict updates* rule: without a bypass actor it blocks merges as well as pushes, which would leave `main` impossible to update.
+The script creates or updates rulesets by name. For manual setup, use **Settings → Rules → Rulesets**. Do not add **Restrict updates** without a bypass actor: it blocks merges as well as direct pushes.

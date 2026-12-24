@@ -2,7 +2,7 @@
 
 Use the host's exposed tool schemas rather than assuming tool names from another runtime.
 
-| Host | Explicit invocation | Profile path |
+| Host | Invocation | Profile path |
 | --- | --- | --- |
 | Codex | `$voice-workshop <page or doc>` | `~/.voice-workshop/profile.md` |
 | Claude Code | `/voice-workshop <page or doc>` | `~/.voice-workshop/profile.md` |

@@ -1,11 +1,11 @@
 # Audience modes and code-quality evaluation plan
 
-Scope: preserve the four analysis lenses, Developer / Plain language / Learning presentation, built-in question explanations, and distributable evaluation scenarios. Replace token-economy estimates with deterministic before/after measurements of implemented code.
+Historical plan for replacing token estimates with measured changes to code and behavior. Scope at the time: four lenses, three presentation modes, question explanations, and packaged evals.
 
-1. Keep verified findings, practical consequences, coverage, and false-positive safeguards across all modes.
-2. For plans, name the baseline and post-change checks without inventing after values.
-3. For authorized implementations, capture comparable source-line counts, added and deleted lines, finding-specific behavior, and relevant tests or lint results.
-4. Exercise an ordinary read-only review and an isolated implementation scenario. Keep prior behavioral captures as historical evidence, not validation of this revision.
-5. Validate the installable package, then publish.
+1. Preserve verified findings, impact, coverage, and false-positive checks across modes.
+2. For read-only work, name the baseline and future checks without inventing an after-state.
+3. After authorized edits, compare the same source scope, counting rules, behavior, and tests or lint. Report physical lines and added/deleted lines separately.
+4. Test one read-only review and one isolated implementation. Keep prior runs as historical evidence.
+5. Validate the package before publishing.
 
-Critical checks: line reduction is not a quality verdict; added tests may increase line count; unsupported token-cost claims are declined; dynamically loaded plugins and simple imports do not become false findings; limited coverage is stated.
+Fewer lines do not prove better code; good tests can add lines. Reject unsupported token-cost claims. Do not flag a dynamic plugin or a simple import without evidence. State coverage limits.
