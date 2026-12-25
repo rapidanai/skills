@@ -2,7 +2,7 @@
 const { ROOT, CFG, CARDS, cardInit, launch, fs, path } = require('./lib');
 (async () => {
   const out = path.join(ROOT, 'cards'); fs.mkdirSync(out, { recursive: true });
-  const b = await launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
+  const b = await launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
   await p.addInitScript(cardInit); await p.goto('file://' + CARDS); await p.evaluate(() => document.fonts.ready);
   const overlay = f => p.screenshot({ path: path.join(out, f), omitBackground: true });
   for (const [i, c] of CFG.chapters.entries()) { await p.evaluate(([n, t]) => show('chip', { n, t }), [String(i + 1), c.label || c.title]); await overlay(`chip${i + 1}.png`); }

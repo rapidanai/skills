@@ -30,7 +30,10 @@ def main():
     info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-show_chapters", "-of", "json", out], capture_output=True, check=True).stdout)
     v = next(s for s in info["streams"] if s["codec_type"] == "video")
     length, (lo, hi) = float(info["format"]["duration"]), cfg.get("seconds", [0, 10 ** 6])
-    report((v["codec_name"], v["width"], v["height"]) == ("h264", 1920, 1080), f"{v['codec_name']} {v['width']}x{v['height']}")
+    w, h, fps = demo.frame()
+    report((v["codec_name"], v["width"], v["height"], v["r_frame_rate"]) == ("h264", w, h, f"{fps}/1"), f"{v['codec_name']} {v['width']}x{v['height']} at {v['r_frame_rate']}")
+    soft = [g["take"] for g in demo.load("edl.json") if "take" in g and cv2.imread(demo.path("takes", g["take"], demo.load("takes", g["take"], "take.json")["frames"][0]["f"])).shape[1] < w]
+    report(not soft, f"takes are captured at full size{'; too small: ' + ', '.join(soft) if soft else ''}")
     report(any(s["codec_type"] == "audio" for s in info["streams"]), "has an audio track")
     report(lo <= length <= hi, f"length {length:.1f}s, wanted {lo} to {hi}")
     report(len(info["chapters"]) == len(cfg["chapters"]), f"{len(info['chapters'])} of {len(cfg['chapters'])} chapters embedded")

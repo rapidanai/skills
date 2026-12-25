@@ -26,6 +26,12 @@ def save(data, *parts):
         json.dump(data, fh, indent=1, ensure_ascii=False)
 
 
+def frame():
+    """(width, height, frames per second) of the finished video."""
+    o = load("demo.json").get("output", {})
+    return o.get("width", 2560), o.get("height", 1440), o.get("fps", 60)
+
+
 def video():
     """Output path of the current version. Bump "version" in demo.json to keep an approved file."""
     cfg = load("demo.json")

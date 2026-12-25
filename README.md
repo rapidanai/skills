@@ -109,6 +109,7 @@ The tests verify installation, protect existing files, and check for private con
 
 ### Unreleased
 
+- `demo-video` `1.1.0`: records at 2560×1440 and 60 frames per second, moves the camera before a line starts, shows select menus, and adds timed notes, per-segment fades and rules for on-screen estimates.
 - `demo-video` `1.0.0`: records a web app with a scripted browser, times it to narration, and updates an existing video by re-recording only what changed.
 - `security-audit` `1.1.0`: adds diff mode, a recommended-fix field, and lenses for cryptography, race conditions, and LLM features.
 - `security-audit` `1.0.0`: read-only repository security audit companion with source-backed findings, optional local scanner privacy rules, and explicit coverage limits. See the [evaluation record](docs/quality-evaluation-notes.md).

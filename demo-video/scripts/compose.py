@@ -1,9 +1,11 @@
 """compose.py [--draft] [--from N --to N] [--force]
 Build out/<name>-v<version>.mp4 from edl.json, with captions, chapter list and embedded chapters.
-Segment: {"take": name | "stills": name, "dur": s, "chapter": n, "note": key, "in": s, "out": s, "beats": [[id, offset]]}
+Segment: {"take": name | "stills": name, "dur": s, "chapter": n, "note": key, "in": s, "out": s, "fade": s (.3), "beats": [[id, offset]],
+          "notes": [[key, beat id, seconds after it starts, seconds shown]]}
 """
 import glob
 import json
+import multiprocessing
 import os
 import subprocess
 import sys
@@ -14,8 +16,9 @@ import numpy as np
 
 import demo
 
-FPS, SR, W, H, VW, VH = 30, 48000, 1920, 1080, 1280, 720
-ease = lambda k: 0 if k <= 0 else 1 if k >= 1 else k * k * (3 - 2 * k)
+SR, VW, VH, MOVE = 48000, 1280, 720, 1.0
+W, H, FPS = demo.frame()
+ease = lambda k: 0 if k <= 0 else 1 if k >= 1 else k * k * k * (k * (6 * k - 15) + 10)   # no jolt at either end
 
 
 def voice(beat):
@@ -28,7 +31,7 @@ def overlay(name):
     img = cv2.imread(demo.path("cards", name + ".png"), cv2.IMREAD_UNCHANGED)
     if img is None:
         sys.exit(f"cards/{name}.png is missing; run cards.js")
-    img = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA) if img.shape[:2] != (H, W) else img
+    img = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA if img.shape[1] > W else cv2.INTER_CUBIC) if img.shape[:2] != (H, W) else img
     ys, xs = np.where(img[..., 3] > 0)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     part = img[y0:y1, x0:x1].astype(np.float32)
@@ -41,13 +44,18 @@ def blend(frame, item, alpha):
     frame[y0:y1, x0:x1] = (frame[y0:y1, x0:x1] * (1 - k) + colour * k).astype(np.uint8)
 
 
-def view(img, zoom, cx, cy):
+def window(zoom, cx, cy):
+    """The part of the page in view, kept inside it: left, top, width."""
+    w, h = VW / zoom, VH / zoom
+    return min(max(cx - w / 2, 0), VW - w), min(max(cy - h / 2, 0), VH - h), w
+
+
+def view(img, x, y, w):
     k = img.shape[1] / VW
-    if zoom < 1.002:
-        return cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
-    vw, vh = VW / zoom, VH / zoom
-    x, y, s = min(max(cx - vw / 2, 0), VW - vw) * k, min(max(cy - vh / 2, 0), VH - vh) * k, W / (vw * k)
-    return cv2.warpAffine(img, np.float32([[s, 0, -x * s], [0, s, -y * s]]), (W, H), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+    if w > VW - .5:
+        return img if img.shape[1] == W else cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA if img.shape[1] > W else cv2.INTER_CUBIC)
+    s = W / (w * k)
+    return cv2.warpAffine(img, np.float32([[s, 0, -x * k * s], [0, s, -y * k * s]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 
 class Take:
@@ -56,17 +64,17 @@ class Take:
         data = demo.load("takes", seg["take"], "take.json")
         self.frames, self.times = data["frames"], np.array([f["t"] - data["t0"] for f in data["frames"]])
         self.start, end = seg.get("in", 0), seg.get("out", data["end"])
-        self.len, self.index, self.img = end - self.start, -1, None
+        self.len, self.index, self.img, self.key = end - self.start, -1, None, None
         self.zooms = [e for e in data["events"] if e["type"] == "zoom"]
         self.beats = [(e["id"], e["t"] - self.start + .12) for e in data["events"] if e["type"] == "beat" and self.start - .01 <= e["t"] < end]
 
     def camera(self, t):
-        cam = (1, VW / 2, VH / 2)
+        cam = window(1, VW / 2, VH / 2)
         for e in self.zooms:
             if e["t"] > t:
                 break
-            k = ease((t - e["t"]) / .9)
-            cam = tuple(p + (q - p) * k for p, q in zip(cam, (e["z"], e["cx"], e["cy"])))
+            k = ease((t - e["t"]) / MOVE)
+            cam = tuple(p + (q - p) * k for p, q in zip(cam, window(e["z"], e["cx"], e["cy"])))
         return cam
 
     def at(self, t):
@@ -74,7 +82,10 @@ class Take:
         i = max(0, int(np.searchsorted(self.times, t, side="right")) - 1)
         if i != self.index:
             self.img, self.index = cv2.imread(os.path.join(self.dir, self.frames[i]["f"])), i
-        return view(self.img, *self.camera(t))
+        key = (i, *self.camera(t))
+        if key != self.key:
+            self.out, self.key = view(self.img, *key[1:]), key
+        return self.out
 
 
 class Stills:
@@ -87,8 +98,8 @@ class Stills:
     def at(self, t):
         i = min(len(self.files) - 1, int(t / self.len * len(self.files)))
         if i != self.index:
-            self.img, self.index = cv2.imread(self.files[i]), i
-        return view(self.img, 1, VW / 2, VH / 2)
+            self.img, self.index = view(cv2.imread(self.files[i]), 0, 0, VW), i
+        return self.img
 
 
 def stamp(t):
@@ -123,6 +134,44 @@ def captions(beats):
     return cues
 
 
+def open_segment(g):
+    return Stills(g) if "stills" in g else Take(g)
+
+
+def render(job):
+    """Encode one segment on its own; the parts are joined without encoding again."""
+    g, before, count, path, quality = job
+    s, t_of = open_segment(g), lambda i: i / FPS
+    prev, fade = None, g.get("fade", .3)
+    if before:
+        p = open_segment(before)
+        prev = p.at(max(0, p.len - 1 / FPS)).copy()
+    chip = overlay(f"chip{g['chapter']}") if g.get("chapter", 0) > 1 else None
+    notes = [(overlay(f"note-{g['note']}"), 0, s.len)] if g.get("note") else []
+    starts = dict(s.beats)
+    notes += [(overlay(f"note-{k}"), starts[b] + d, starts[b] + d + n) for k, b, d, n in g.get("notes", [])]
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", *quality,
+                           "-threads", "4", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+                           "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-video_track_timescale", "90000", path], stdin=subprocess.PIPE)
+    for i in range(count):
+        t = t_of(i)
+        frame = s.at(t)
+        live = [(o, ease((t - a) / .3) * ease((b - t) / .3)) for o, a, b in notes if a < t < b]
+        if chip and t < 3.4:
+            live.append((chip, ease(t / .4) * ease((3.4 - t) / .4)))
+        if live:
+            frame = frame.copy()
+            for o, alpha in live:
+                blend(frame, o, alpha)
+        if prev is not None and t < fade:
+            frame = cv2.addWeighted(frame, ease(t / fade), prev, 1 - ease(t / fade), 0)
+        ff.stdin.write(frame.tobytes())
+    ff.stdin.close()
+    if ff.wait():
+        raise RuntimeError(f"ffmpeg failed on {g}")
+    return path
+
+
 def main():
     argv = sys.argv
     draft = "--draft" in argv
@@ -136,7 +185,7 @@ def main():
     elif os.path.exists(out) and "--force" not in argv:
         sys.exit(f"{os.path.relpath(out, demo.ROOT)} exists. Raise \"version\" in demo.json, or pass --force to replace it.")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    segments = [(g, Stills(g) if "stills" in g else Take(g)) for g in demo.load("edl.json")[lo:hi + 1]]
+    segments = [(g, open_segment(g)) for g in demo.load("edl.json")[lo:hi + 1]]
     total = sum(s.len for _, s in segments)
     audio, t0, chapters, beats = np.zeros(int((total + 1) * SR), np.int32), 0, [], []
     for g, s in segments:
@@ -167,35 +216,24 @@ def main():
     with open(meta, "w", encoding="utf-8") as fh:
         fh.write(f";FFMETADATA1\ntitle={safe(cfg['title'])}\nartist={safe(cfg.get('byline', ''))}\n")
         fh.writelines(f"[CHAPTER]\nTIMEBASE=1/1000\nSTART={int(t * 1000)}\nEND={int(e * 1000)}\ntitle={safe(n)}\n" for (t, n), e in zip(chapters, ends))
-    quality = ["-preset", "ultrafast", "-crf", "30"] if draft else ["-preset", "medium", "-crf", "18"]
-    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", tmp_wav, "-i", meta,
-                           "-map", "0:v", "-map", "1:a", "-map_metadata", "2", "-map_chapters", "2", "-c:v", "libx264", *quality, "-pix_fmt", "yuv420p",
-                           "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv",
-                           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", tmp_mp4], stdin=subprocess.PIPE)
-    prev, done, n = None, 0., 0
-    for g, s in segments:
-        chip = overlay(f"chip{g['chapter']}") if g.get("chapter", 0) > 1 else None
-        note = overlay(f"note-{g['note']}") if g.get("note") else None
-        done, start, last = done + s.len, n, None
-        while n < round(done * FPS):
-            t = (n - start) / FPS
-            frame = s.at(t).copy()
-            if chip and t < 3.4:
-                blend(frame, chip, ease(t / .4) * ease((3.4 - t) / .4))
-            if note:
-                blend(frame, note, ease(t / .3) * ease((s.len - t) / .3))
-            if prev is not None and t < .3:
-                k = ease(t / .3)
-                frame = cv2.addWeighted(frame, k, prev, 1 - k, 0)
-            ff.stdin.write(frame.tobytes())
-            last, n = frame, n + 1
-        prev = last
-    ff.stdin.close()
-    code = ff.wait()
-    os.remove(tmp_wav)
-    os.remove(meta)
-    if code:
-        sys.exit(f"ffmpeg failed with exit code {code}")
+    quality = ["-preset", "ultrafast", "-crf", "30"] if draft else ["-preset", "medium", "-crf", "16"]
+    jobs, done, n = [], 0., 0
+    for i, (g, s) in enumerate(segments):
+        done += s.len
+        jobs.append((g, segments[i - 1][0] if i else None, round(done * FPS) - n, f"{base}.part{i:03}.mp4", quality))
+        n = round(done * FPS)
+    parts, listing = [j[3] for j in jobs], base + ".parts"
+    try:
+        with multiprocessing.Pool(max(1, min(4, (os.cpu_count() or 2) // 4))) as pool:   # longest first, so no worker is left with it at the end
+            pool.map(render, sorted(jobs, key=lambda j: -j[2]), chunksize=1)
+        with open(listing, "w", encoding="utf-8") as fh:
+            fh.writelines("file '" + p.replace("'", "'\\''") + "'\n" for p in parts)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listing, "-i", tmp_wav, "-i", meta, "-map", "0:v", "-map", "1:a",
+                        "-map_metadata", "2", "-map_chapters", "2", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", tmp_mp4], check=True)
+    finally:
+        for f in (*parts, listing, tmp_wav, meta):
+            if os.path.exists(f):
+                os.remove(f)
     os.replace(tmp_mp4, out)
     with open(base + ".json", "w", encoding="utf-8") as fh:
         json.dump({"total": total, "chapters": chapters, "beats": beats}, fh)

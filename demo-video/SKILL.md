@@ -3,7 +3,7 @@ name: demo-video
 description: Use when asked to make, script, record, narrate, or update a product demo, walkthrough, or feature-tour video of a web app, or to refresh an existing demo after the product changed.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Jon Deavers
 ---
 
@@ -14,6 +14,7 @@ Record a real web app with a scripted browser, time every action to the narratio
 ## Ground rules
 
 - **Show real results.** Every score, finding and draft on screen comes from a real run. Never edit data to look better or worse. Label cut waiting time on screen, and label future features as planned.
+- **Estimates are not results.** If a shown cost or time would mislead, show the user the choices: keep it and add a note, or show an estimate in its place. An estimate in the app's own field needs the user's decision, the word "Est." beside it, its basis on a card, and narration that agrees. Never do this to scores, findings or drafts.
 - **Write result-dependent narration after the run.** Results vary; the script follows them.
 - **Agree on a spending limit** before any paid model run or voice generation. Track the total against it. Never repeat a paid call just to retry; check whether the first one worked.
 - **Never handle secrets.** Do not open `.env` files or accept keys in chat. The user signs in to services.
@@ -72,6 +73,10 @@ A passing script is not approval. The user decides whether the video is right.
 | --- | --- |
 | A text selector matches a hidden or earlier element | Use a precise selector; add `>> visible=true` |
 | Typing lands in the wrong field | Check the rehearsal screenshot, not only that the scene finished |
+| The camera moves while the line is already being spoken | Put the move in the beat's `lead` |
+| Judging sharpness from a small preview | Watch full screen at full size, or crop a frame at 100% |
+| Checking only the frames under narration | Also look at a frame every two seconds where nobody is speaking |
+| A pulsing element flickers in a time-lapse | Hold it steady in the stills; keep its real position |
 | The subject is below the fold | `scrollTo` it, then look at the frame |
 | Recording against an app that can start paid work | Turn its background worker off while recording |
 | Buying the voice before the scenes work | Time them with `standin` first |
