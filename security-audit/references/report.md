@@ -6,6 +6,7 @@ Use this structure for every review, including brief or time-pressured requests.
 
 ### 1. Scope and coverage
 - **Inspected paths:** Exact files or directories read.
+- **Diff scope (diff mode only):** Base and head compared, whether uncommitted and untracked files were included, and that unchanged code was read only as needed to trace the change.
 - **Lenses inspected vs. skipped:** Which categories from `references/lenses.md` applied and which were skipped.
 - **Checks run vs. not run:** Commands or optional scanners run, plus every check not performed (for example: scanners unavailable, offline mode / no external advisory queries, no live probing, no lockfile present).
 - **Review boundary:** Explicit statement that this is a read-only source review with the listed coverage limits, not a security certification or release sign-off.
@@ -22,6 +23,7 @@ For each finding, include all of these fields:
 - **Attacker prerequisites:** What access, input, or position an attacker needs.
 - **Observation and impact:** What the code actually does and the concrete security consequence.
 - **Evidence:** Exact `file:line` references for every involved site (for cross-parent flaws, cite both the authorization check lines and the unconstrained lookup line).
+- **Recommended fix:** The smallest change that closes the flaw, and where it belongs (for example, constrain the lookup to the authorized parent). Describe it only; never apply it. If the right fix depends on an unverified assumption, say so.
 - **Verification limits:** What static source review alone did not verify (for example, runtime callers, external gateway checks, or live exploitability).
 
 ### 3. Scanner leads and unresolved questions

@@ -1,9 +1,9 @@
 ---
 name: security-audit
-description: Use when asked for a read-only repository security audit, trust-boundary review, authorization or tenant-isolation check, or dependency and configuration risk review.
+description: Use when asked for a read-only repository security audit, trust-boundary review, authorization or tenant-isolation check, dependency and configuration risk review, or a security review of a branch or diff.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Jon Deavers
 ---
 
@@ -26,6 +26,13 @@ Use [references/runtimes.md](references/runtimes.md) for Codex, Claude Code, or 
 ## Workflow
 
 ### 1. Discover stack, trust boundaries, and entry points
+
+Choose the mode from the request: **repository mode** (default) covers the whole checkout or the named paths; **diff mode** applies only when the user asks for a review of a branch, commit range, or pending changes.
+
+In diff mode:
+- Establish the base from the request or the repository's default branch, and state it. Use read-only Git commands; do not fetch, check out, or stash. Include uncommitted and untracked files when reviewing pending changes, but never open ignored or credential files.
+- Read enough unchanged code to trace each changed path end to end; a diff hunk alone cannot establish a finding.
+- Confirm findings the change introduces, exposes, or worsens. List pre-existing flaws noticed along the way separately, labeled as pre-existing.
 
 Inspect the requested scope before ranking any risk:
 - Identify the languages, frameworks, entry points, data stores, external calls, and configuration/dependency manifests present.
@@ -53,7 +60,7 @@ Read [references/tools.md](references/tools.md) before invoking any local scanne
 Follow the exact structure in [references/report.md](references/report.md).
 - Re-read every cited `file:line` in the target source to confirm exact line numbers and behavior.
 - Separate **Confirmed findings**, **Scanner leads and unresolved questions**, and **Evaluated safe controls**.
-- Give every confirmed finding explicit **Severity** and separate **Confidence**, plus trust boundary, attacker prerequisites, impact, exact `file:line` evidence, and verification limits.
+- Give every confirmed finding explicit **Severity** and separate **Confidence**, plus trust boundary, attacker prerequisites, impact, exact `file:line` evidence, recommended fix, and verification limits.
 - Under time or sign-off pressure, keep the report concise while preserving all required fields, exact citations, and explicit coverage limits—never issue an approval or security clearance.
 
 ## Embedded evaluations

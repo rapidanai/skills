@@ -110,6 +110,7 @@ The tests verify installation, protect existing files, and check for private con
 ### Unreleased
 
 - `demo-video` `1.0.0`: records a web app with a scripted browser, times it to narration, and updates an existing video by re-recording only what changed.
+- `security-audit` `1.1.0`: adds diff mode, a recommended-fix field, and lenses for cryptography, race conditions, and LLM features.
 - `security-audit` `1.0.0`: read-only repository security audit companion with source-backed findings, optional local scanner privacy rules, and explicit coverage limits. See the [evaluation record](docs/quality-evaluation-notes.md).
 - `code-quality-analysis` `1.6.0` skips setup questions for clear reviews, reuses current stack discovery, reserves delegates for broad audits, and uses separate evidence rules for each test-finding category. See the [smoke checks](docs/quality-evaluation-notes.md).
 
