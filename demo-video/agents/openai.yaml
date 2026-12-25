@@ -1,0 +1,4 @@
+interface:
+  display_name: "Demo Video"
+  short_description: "Record, narrate and update product demo videos"
+  default_prompt: "Use $demo-video to make a narrated demo of this web app."

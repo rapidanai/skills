@@ -33,6 +33,15 @@ class EvalAssetsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('scenario definitions and fixture oracles validated', result.stdout)
 
+    def test_demo_video_eval_assets(self):
+        root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [sys.executable, str(root / 'demo-video/evals/validate.py')],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('scenario definitions and fixture oracles validated', result.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()

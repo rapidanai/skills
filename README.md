@@ -17,6 +17,7 @@ The agent follows [INSTALL.md](INSTALL.md), installs for its own runtime, and ve
 | Skill | Purpose |
 | --- | --- |
 | [code-quality-analysis](code-quality-analysis/SKILL.md) | Review backend and frontend design, tests, ease of finding code, and potentially unused files. |
+| [demo-video](demo-video/SKILL.md) | Record, narrate, and update product demo videos of a web app. |
 | [security-audit](security-audit/SKILL.md) | Run a read-only repository security review with source-backed findings and explicit coverage limits. |
 | [voice-workshop](voice-workshop/SKILL.md) | Record your writing preferences and apply them to new copy. |
 
@@ -77,6 +78,7 @@ Use the [code-quality](code-quality-analysis/evals/README.md), [security-audit](
 python3 code-quality-analysis/evals/validate.py
 python3 security-audit/evals/validate.py
 python3 voice-workshop/evals/validate.py
+python3 demo-video/evals/validate.py
 ```
 
 See the [evaluation record](docs/quality-evaluation-notes.md) for runs, results, and limits.
@@ -107,6 +109,7 @@ The tests verify installation, protect existing files, and check for private con
 
 ### Unreleased
 
+- `demo-video` `1.0.0`: records a web app with a scripted browser, times it to narration, and updates an existing video by re-recording only what changed.
 - `security-audit` `1.0.0`: read-only repository security audit companion with source-backed findings, optional local scanner privacy rules, and explicit coverage limits. See the [evaluation record](docs/quality-evaluation-notes.md).
 - `code-quality-analysis` `1.6.0` skips setup questions for clear reviews, reuses current stack discovery, reserves delegates for broad audits, and uses separate evidence rules for each test-finding category. See the [smoke checks](docs/quality-evaluation-notes.md).
 

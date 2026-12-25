@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><style>
+:root{--ink:#1d2b33;--muted:#4f626c;--accent:#c0392b;--focus:#1370c1;--from:#dfe9f0;--to:#f7fafc;--font:system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}body{width:1280px;height:720px;overflow:hidden;font-family:var(--font);color:var(--ink);background:linear-gradient(180deg,var(--from),var(--to))}
+body.clear{background:transparent}.scene{position:absolute;inset:0;display:none}.scene.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}@keyframes in{from{opacity:0}}
+.logo{position:absolute;left:60px;right:60px;top:232px;display:flex;justify-content:center;align-items:center;gap:30px}.logo .mark{height:84px;animation:up .7s both}.logo .mark svg,.logo .mark img{height:100%}.logo .mark:empty{display:none}
+.logo h1{font-size:104px;font-weight:600;letter-spacing:-.04em;line-height:1;animation:up .7s .35s both}
+.by{position:absolute;top:356px;left:0;right:0;text-align:center;font-size:30px;color:var(--muted);animation:up .7s .65s both}
+.fine{position:absolute;bottom:46px;left:80px;right:80px;text-align:center;font-size:19px;color:var(--muted);animation:in .8s 1.2s both}
+#next h2{position:absolute;left:78px;top:64px;font-size:50px;font-weight:500;letter-spacing:-.03em;animation:up .6s both}
+.grid{position:absolute;left:78px;right:78px;top:160px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.card{background:#fff;border-radius:26px;padding:28px 32px;height:226px;position:relative;opacity:0;transform:translateY(26px);transition:opacity .55s,transform .55s cubic-bezier(.2,.8,.3,1),box-shadow .4s}
+.card.show{opacity:1;transform:none}.card.now{box-shadow:0 0 0 4px var(--focus)}
+.card h3{font-size:30px;font-weight:600;letter-spacing:-.02em;margin:0 130px 8px 0}.card p{font-size:21px;line-height:1.4;color:var(--muted);max-width:410px}
+.pill{position:absolute;right:26px;top:28px;font-size:17px;font-weight:600;color:var(--focus);border:1px solid var(--focus);border-radius:99px;padding:5px 15px}
+.chip{position:absolute;left:44px;bottom:40px;display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:99px;padding:13px 30px 13px 14px;font-size:25px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.25)}.chip b{background:#fff;color:var(--ink);border-radius:99px;width:42px;height:42px;display:grid;place-items:center;font-size:21px}
+.note{position:absolute;right:44px;bottom:40px;background:#fdf2da;color:#74500a;border:1px solid #ecd193;border-radius:99px;padding:11px 24px;font-size:21px;font-weight:600}
+</style>
+<div class=scene id=title><div class=logo><div class=mark></div><h1></h1></div><div class=by></div><div class=fine></div></div>
+<div class=scene id=end><div class=logo><div class=mark></div><h1></h1></div><div class=by></div></div>
+<div class=scene id=next><h2></h2><div class=grid></div></div>
+<div class=scene id=chip><div class=chip><b></b><span></span></div></div><div class=scene id=note><div class=note></div></div>
+<script>
+const C=window.CFG,B=C.brand||{},$=(q,r=document)=>r.querySelector(q),all=q=>document.querySelectorAll(q);
+if(B.fontCss){const l=document.createElement('link');l.rel='stylesheet';l.href=B.fontCss;document.head.append(l)}
+for(const k of ['ink','muted','accent','focus','from','to','font'])if(B[k])document.documentElement.style.setProperty('--'+k,B[k]);
+all('.logo h1').forEach(e=>e.textContent=C.title);all('.by').forEach(e=>e.textContent=C.byline||'');all('.mark').forEach(e=>e.innerHTML=B.markSvg||'');
+$('.fine').textContent=C.finePrint||'';$('#next h2').textContent=C.plannedTitle||'What’s next';
+for(const p of C.planned||[]){const d=document.createElement('div');d.className='card';d.innerHTML='<span class=pill>Planned</span><h3></h3><p></p>';$('h3',d).textContent=p.title;$('p',d).textContent=p.text;$('.grid').append(d)}
+window.show=(id,o={})=>{document.body.className=id==='chip'||id==='note'?'clear':'';all('.scene').forEach(s=>s.classList.toggle('on',s.id===id));if(o.n)$('#chip b').textContent=o.n;if(o.t)$('#'+id+' span, #'+id+' .note').textContent=o.t};
+window.card=i=>all('.card').forEach((c,k)=>{if(k<=i)c.classList.add('show');c.classList.toggle('now',k===i)});
+</script>
