@@ -10,6 +10,7 @@ Use this structure for every review, including brief or time-pressured requests.
 - **Lenses inspected vs. skipped:** Which categories from `references/lenses.md` applied and which were skipped.
 - **Checks run vs. not run:** Commands or optional scanners run, plus every check not performed (for example: scanners unavailable, offline mode / no external advisory queries, no live probing, no lockfile present).
 - **Review boundary:** Explicit statement that this is a read-only source review with the listed coverage limits, not a security certification or release sign-off.
+- **Already-tracked open gaps:** Real security gaps already covered by an open issue in the project's tracker, listed with their tracker identifiers and current state (and any parent epic vs child status mismatch) so they stay visible without being duplicated in Confirmed findings.
 
 ### 2. Confirmed findings
 Include only risks verified directly in source. Rank by practical impact. If none were verified in the inspected scope, state "None confirmed in inspected scope."

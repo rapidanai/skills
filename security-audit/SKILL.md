@@ -23,6 +23,8 @@ Perform a read-only security review of repository source, configuration, depende
 
 Use [references/runtimes.md](references/runtimes.md) for Codex, Claude Code, or Hermes specifics. Resolve skill links relative to this directory and target paths relative to the checkout. No scanner, MCP server, or subagent is required.
 
+When delegating broad passes to subagents, repeat the non-negotiable boundaries explicitly in every delegate brief — especially **no project code execution** (no pytest, TestClient, server startup, or importing project modules to call functions; stdlib `ast.parse` on file text and grep are fine), no live service probing, no `.env` or key reads, and no external network. Subagents coming from general code-quality audits default to running verification probes that this skill forbids.
+
 ## Workflow
 
 ### 1. Discover stack, trust boundaries, and entry points
@@ -38,6 +40,7 @@ Inspect the requested scope before ranking any risk:
 - Identify the languages, frameworks, entry points, data stores, external calls, and configuration/dependency manifests present.
 - Map trust boundaries: which inputs, identities, or parameters are caller-controlled versus trusted.
 - Note files or areas outside scope, inaccessible, or absent (such as missing lockfiles).
+- Check the project's issue tracker for prior security-audit epics and open security tickets before finalizing findings. Cross-reference already-ticketed open gaps (such as a filed sign-in or role requirement) by their tracker identifier instead of reporting them as new defects — and when tickets are slated to become implementation specs, avoid creating duplicate children for them. Re-read any prior audit's unticketed/unresolved list and verify each lead in current source: close what source now proves safe or broken, and carry forward what remains unproven. Flag tracker inconsistencies (such as a Done parent epic that still has an open security child) in Scope and coverage.
 
 ### 2. Trace applicable security lenses
 

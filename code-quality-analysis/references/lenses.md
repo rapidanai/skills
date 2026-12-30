@@ -31,7 +31,7 @@ Idiomatic tells per principle:
 - **ISP** — fat base classes, catch-all utility modules.
 - **DIP** — direct imports of DB session, ORM model, or HTTP client inside business logic.
 
-**Verification**: Before reporting a finding, read the full function or class body at the cited line. Do not infer a violation from a file name, directory placement, or function signature alone. Discard if the smell is absent when read in full.
+**Verification**: Before reporting a finding, read the full function or class body at the cited line. Do not infer a violation from a file name, directory placement, or function signature alone. Discard if the smell is absent when read in full. Trace callback and method wiring before counting competing paths: a method calling a callback supplied by its caller is composition over one path, not a second implementation. Never claim `@staticmethod` helpers cannot be unit-tested without instantiating their class — call them on the class to verify directly.
 
 **Framework convention**: If a pattern is mandated by the framework's plugin/extension contract, do NOT report it as a SOLID violation. Examples: Moodle's `global $DB` inside `*_add_instance`/`*_update_instance`/`*_delete_instance` callbacks and the `*_supports()` feature-match expression; WordPress `add_action`/`add_filter` hooks; Rails lifecycle callbacks; Django signals. At most, note it once as "framework convention" so the orchestrator can filter it. Only report smells independent of what the framework forces.
 
@@ -50,7 +50,7 @@ Idiomatic tells per principle:
 
 Also: is client-side state ownership (local state / hook / server cache) legible from the code alone?
 
-**Verification**: Before claiming a concern is not separated, explicitly state what IS already in a separate file or hook. Only report an SRP violation if the unseparated logic is actually present in the cited file — not merely absent from a dedicated module.
+**Verification**: Before claiming a concern is not separated, explicitly state what IS already in a separate file or hook. Only report an SRP violation if the unseparated logic is actually present in the cited file — not merely absent from a dedicated module. Trace callback props to their source before reporting overlapping write ownership across hooks (two hooks passing `hookB.ask` down as a prop is one call path). A component importing the app's shared store/API singleton directly follows the dominant SPA convention — do not rate it HIGH without a demonstrated failure or change cost.
 
 ---
 
@@ -89,9 +89,10 @@ Before flagging anything orphaned, read the project's own docs for files declare
 - List all backend route definitions (`file:line`).
 - For each, search the API client layer (path from stack discovery) for a corresponding call. If no call exists anywhere in frontend or API client source, flag as potentially orphaned.
 - **Exceptions**: infrastructure routes (health checks, metrics, webhooks called by third parties) are not orphaned — note them but do not flag.
+- **Client-only SPA routes**: when the backend mounts a catch-all SPA fallback (`spa_fallback` or static mount serving `index.html`), a redirect or screen defined only in the frontend router still resolves on direct URL load once the SPA boots. Check for that fallback before claiming an SPA-only redirect route fails on direct entry; reserve 'no backend route' as context, not an orphan or broken-link defect.
 
 ### Dead code
-- Exported functions, classes, or modules with no import sites anywhere in the project (grep/glob the full source tree).
+- Exported functions, classes, or modules with no import sites anywhere in the project (grep/glob the full source tree). Grep the exported function name and the module stem separately — a module mentioned only in a package docstring listing or a test's expected-filename-set assertion is still uncalled dead code, and that listing test is the only thing pinning it in place.
 - Commented-out code blocks longer than 5 lines.
 - Feature-flagged code where the flag is hardcoded to off, or the flag name no longer appears in any config or env file.
 
@@ -114,7 +115,7 @@ Code should be self-descriptive; a comment earns its place only when it adds inf
 ### Orphaned assets
 - Static files (images, fonts, icons, CSS) not referenced in any source file or template.
 - Translation / i18n keys defined but never referenced in source.
-- Environment variables declared in `.env.example` but never read anywhere in source.
+- Environment variables declared in `.env.example` but never read anywhere in source. Check the reverse direction too: variables read in code (`os.getenv`, `os.environ.get`, `_split_csv_env(name)`, or role/profile tuple loops building key names) that `.env.example` omits. Look at repo-root `.env.example` as well as package subdirectory files before claiming none exists, and resolve dynamic key construction before declaring a variable unread.
 
 ### Recent work rule
 Run `git log --oneline -15`. If a finding touches code committed in the last 5 commits, note this explicitly — it may be a migration in progress rather than dead code.

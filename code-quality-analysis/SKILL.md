@@ -25,17 +25,24 @@ Ask only if the answer changes the work or the user requests a choice. See [ques
 
 ### 1. Discover the stack
 
-Check `docs/code-quality/stack-discovery.md` against the [freshness rules](references/stack-discovery-format.md). Reuse it if inputs and paths match. Rediscover missing or unverified information; refresh only affected fields on localized changes. Check actual paths and current source. Keep discovery in working context unless writing is authorized. In read-only reviews, skip any check that writes to the checkout.
+Check `docs/code-quality/stack-discovery.md` against the [freshness rules](references/stack-discovery-format.md). Reuse it if inputs and paths match. Rediscover missing or unverified information; refresh only affected fields on localized changes. Check actual paths and current source. Keep discovery in working context unless writing is authorized. In read-only reviews, skip any check that writes to the checkout — including `npm run build` / `vite build` targeting `dist/` and Alembic against a working DB. Run pytest without writing caches or bytecode into the checkout (`PYTHONDONTWRITEBYTECODE=1 TMPDIR=<scratch> <pytest> -q -p no:cacheprovider`); Node's `node --test` writes nothing to the checkout. Confirm `git status --short` is unchanged after baseline runs.
 
 ### 2. Analyze
 
 Read the relevant [lens sections](references/lenses.md). Handle one-path, one-lens, or small reviews locally. For broad multi-lens work that benefits from parallelism, use up to five independent read-only delegates; finish locally if unavailable, disallowed, or unsuccessful.
 
-Send each delegate its lens brief, discovered paths, absolute root, and scope. Request `file:line` observations only, without seeded suspicions, prescriptions, or further delegation. Explain skipped lenses and missing test roots. In static/SPA projects, a selected backend lens includes build/ops tooling or auxiliary servers when present.
+Send each delegate its lens brief, discovered paths, absolute root, and scope. Run read-only baseline suites before dispatching broad audits and include their exact pass/fail counts, base commit hash, recent commit subjects (`git log --oneline -15`), and the read-only test invocation flags above in every brief — otherwise delegates re-run multi-minute suites or write `.pytest_cache`/`__pycache__` into the checkout. Request `file:line` observations only, without seeded suspicions, prescriptions, or further delegation. Explain skipped lenses and missing test roots. In static/SPA projects, a selected backend lens includes build/ops tooling or auxiliary servers when present.
 
 ### 3. Verify and report
 
 Use the [report format](references/report.md) in all modes. Read the cited source, confirm line numbers and practical impact, discard unsupported claims, and merge duplicates. For duplicated status or step catalogs, compare UI ordering and labels with the authoritative runtime contract before trusting a passing test; tests can faithfully freeze a wrong sequence. Report actual coverage and checks. Distinguish clean, skipped, and incomplete lenses. Use [category-specific evidence](references/tests.md) for test findings. SOLID is a search aid, not a mandate to add abstractions; check [framework conventions](references/ecosystem-notes.md).
+
+Filter recurring delegate false positives before ranking:
+- Dated verification records (reports naming an old branch, date, and historical pass counts) are snapshots, not stale living specs — do not flag them unless presented as current truth.
+- Documented legacy identifiers, CSS classes, and API keys (listed as `legacy` aliases or in an ontology/deprecation catalog) are declared compatibility, not naming defects; note unlisted leftovers separately instead.
+- Client-side SPA routes (redirects included) are served on direct URL loads by the backend SPA catch-all — check `spa_fallback` / catch-all routes before claiming an SPA redirect fails on direct entry.
+- Check every caller's input shape before reporting a helper's parsing contract as broken (e.g. appending `T12:00:00` is safe when all callers pass date-only `YYYY-MM-DD` strings) — hypothetical input misuse without a real caller is an unranked lead.
+- Recompute delegated counts and `file:line` numbers yourself; never repeat an exact count, size figure, or line number taken only from a delegate's summary.
 
 For suspected orphans, search again with alternate names and dynamic-reference patterns. Check external consumers and migration history where relevant. Unresolved usage is an open question, not confirmed dead code. A short verified findings list is not a cleanliness certificate: disclose sampling limits and material unranked maintenance leads without promoting file size, unused-looking artifacts, or warnings to defects. These lenses do not replace a security, correctness, performance, or accessibility audit.
 
