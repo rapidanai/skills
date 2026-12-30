@@ -3,7 +3,7 @@ name: code-quality-analysis
 description: Use when asked for a codebase quality review, SOLID analysis, design inconsistencies, test-suite quality, agentic discoverability, dead code, or orphaned artifacts.
 license: MIT
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
   author: Jon Deavers
 ---
 
@@ -14,6 +14,8 @@ Review any combination of five lenses: backend SOLID, frontend SOLID, test suite
 ## Runtime adaptation
 
 Use the [guide for Codex, Claude Code, or Hermes](references/runtimes.md) as needed. Resolve skill links from this directory and project paths from the checkout. No other skill, MCP server, local model, or delegate is required.
+
+When asked whether this installation is current, run `python3 scripts/check_update.py` from this skill directory. It only compares versions against the published `main` branch; report an unavailable check as unknown and do not replace installed files.
 
 ## Workflow
 

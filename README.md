@@ -85,6 +85,16 @@ See the [evaluation record](docs/quality-evaluation-notes.md) for runs, results,
 
 ## Update or uninstall
 
+To check a Codex installation of `code-quality-analysis` against the version published on `main`, run:
+
+```sh
+python3 ~/.agents/skills/code-quality-analysis/scripts/check_update.py
+```
+
+For Claude Code or Hermes, run the same script from that agent's installed skill directory. The check needs network access, changes no files, and reports when it cannot reach the published version. To receive release announcements, use GitHub's **Watch → Custom → Releases** setting for this repository.
+
+For an older installation without the checker, run the script from a current checkout and pass the older installed `SKILL.md` path: `python3 code-quality-analysis/scripts/check_update.py /path/to/installed/code-quality-analysis/SKILL.md`.
+
 Use `git pull --ff-only` in the source checkout. An identical reinstall leaves files alone. To replace a differing copy, back up local edits, remove **only that skill’s installed directory**, then reinstall and start a new session. To uninstall, remove that same directory. Avoid duplicate personal and project copies unless you intend to maintain both.
 
 ## Development
@@ -109,6 +119,7 @@ The tests verify installation, protect existing files, and check for private con
 
 ### Unreleased
 
+- `code-quality-analysis` `1.7.0`: adds a read-only update check for installed copies.
 - `demo-video` `1.1.0`: records at 2560×1440 and 60 frames per second, moves the camera before a line starts, shows select menus, and adds timed notes, per-segment fades and rules for on-screen estimates.
 - `demo-video` `1.0.0`: records a web app with a scripted browser, times it to narration, and updates an existing video by re-recording only what changed.
 - `security-audit` `1.1.0`: adds diff mode, a recommended-fix field, and lenses for cryptography, race conditions, and LLM features.
